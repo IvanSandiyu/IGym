@@ -1,0 +1,6 @@
+@IGym_HostAddress = http://localhost:5143
+
+GET {{IGym_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="Common\" />
+    <Folder Include="Members\" />
+    <Folder Include="Memberships\" />
+    <Folder Include="CheckIns\" />
+    <Folder Include="Classes\" />
+    <Folder Include="Bookings\" />
+    <Folder Include="Reports\" />
+    <Folder Include="Routines\" />
+    <Folder Include="Payments\" />
+  </ItemGroup>
+
+</Project>
