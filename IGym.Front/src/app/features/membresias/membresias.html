@@ -1,0 +1,91 @@
+<div class="page-header">
+  <div>
+    <h1>Membresías</h1>
+    <p>Consulta de membresías y su estado actual.</p>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+<div class="card">
+  <div class="card-header">
+    <form class="toolbar" (ngSubmit)="aplicarFiltros()">
+      <div class="field">
+        <label for="socioId">ID de socio</label>
+        <input id="socioId" type="number" min="1" [ngModelOptions]="{standalone: true}" [ngModel]="socioId()" (ngModelChange)="socioId.set($event)" placeholder="Todos" />
+      </div>
+      <div class="field">
+        <label for="estado">Estado</label>
+        <select id="estado" [ngModelOptions]="{standalone: true}" [ngModel]="estado()" (ngModelChange)="estado.set($event)">
+          <option value="">Todos</option>
+          <option value="Activa">Activa</option>
+          <option value="Vencida">Vencida</option>
+          <option value="Congelada">Congelada</option>
+          <option value="Cancelada">Cancelada</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="vigentes">Vigencia</label>
+        <select id="vigentes" [ngModelOptions]="{standalone: true}" [ngModel]="vigentes()" (ngModelChange)="vigentes.set($event)">
+          <option value="">Todas</option>
+          <option value="true">Vigentes hoy</option>
+          <option value="false">Finalizadas</option>
+        </select>
+      </div>
+      <button class="btn btn-secondary" type="submit">Filtrar</button>
+    </form>
+    <span class="muted small">{{ total() }} membresía(s)</span>
+  </div>
+
+  @if (cargando()) {
+    <div class="empty">Cargando membresías…</div>
+  } @else if (membresias().length === 0) {
+    <div class="empty">
+      <strong>No hay membresías</strong>
+      Se generan automáticamente al registrar un pago.
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Socio</th>
+            <th>DNI</th>
+            <th>Plan</th>
+            <th>Inicio</th>
+            <th>Fin</th>
+            <th>Estado</th>
+            <th>Precio</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (membresia of membresias(); track membresia.id) {
+            <tr>
+              <td><strong>{{ membresia.socio }}</strong></td>
+              <td class="muted">{{ membresia.documento }}</td>
+              <td>{{ membresia.plan }}</td>
+              <td>{{ formatoFecha(membresia.inicio) }}</td>
+              <td>{{ formatoFecha(membresia.fin) }}</td>
+              <td>
+                <span class="badge" [class]="claseEstado(membresia.estado)">{{ membresia.estado }}</span>
+              </td>
+              <td>{{ formatoMoneda(membresia.precioPagado, membresia.moneda) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <button class="btn btn-secondary btn-small" type="button" [disabled]="pagina() <= 1" (click)="cambiarPagina(pagina() - 1)">
+        ← Anterior
+      </button>
+      <span>Página {{ pagina() }} de {{ max(1, totalPaginas()) }}</span>
+      <button class="btn btn-secondary btn-small" type="button" [disabled]="!haySiguiente()" (click)="cambiarPagina(pagina() + 1)">
+        Siguiente →
+      </button>
+    </div>
+  }
+</div>

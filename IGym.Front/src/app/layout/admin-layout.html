@@ -1,0 +1,57 @@
+<div class="shell">
+  <aside class="sidebar" [class.abierto]="menuAbierto()">
+    <div class="brand">
+      <div class="brand-mark">IG</div>
+      <div>
+        <strong>IGym</strong>
+        <span>Panel de administración</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <span class="nav-title">GESTIÓN</span>
+      @for (item of navegacion; track item.ruta) {
+        <a
+          [routerLink]="item.ruta"
+          routerLinkActive="activo"
+          [routerLinkActiveOptions]="{ exact: item.exacto }"
+          (click)="menuAbierto.set(false)"
+        >
+          <span class="icono">{{ item.icono }}</span>
+          {{ item.etiqueta }}
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="avatar">{{ (auth.usuario()?.nombreCompleto || 'A').charAt(0) }}</div>
+      <div class="datos">
+        <strong>{{ auth.usuario()?.nombreCompleto }}</strong>
+        <span>{{ auth.usuario()?.nombreUsuario }} · {{ auth.usuario()?.rol }}</span>
+      </div>
+    </div>
+  </aside>
+
+  @if (menuAbierto()) {
+    <div class="backdrop" (click)="menuAbierto.set(false)"></div>
+  }
+
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" type="button" (click)="menuAbierto.set(!menuAbierto())" aria-label="Abrir menú">
+        ☰
+      </button>
+      <div class="topbar-title">Bienvenido, {{ auth.usuario()?.nombreCompleto }}</div>
+      <div class="topbar-actions">
+        <span class="badge badge-info">{{ auth.usuario()?.rol }}</span>
+        <button class="btn btn-secondary btn-small" type="button" (click)="cerrarSesion()">
+          Cerrar sesión
+        </button>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -14,6 +14,7 @@ x86/
 [Aa][Rr][Mm]/
 [Aa][Rr][Mm]64/
 bld/
+out/
 
 # =========================
 # Visual Studio / Rider / VS Code
@@ -26,6 +27,7 @@ bld/
 *.sln.docstates
 *.csproj.user
 *.DotSettings.user
+*.iml
 _ReSharper*/
 *.[Rr]e[Ss]harper
 .vscode/*
@@ -34,11 +36,17 @@ _ReSharper*/
 !.vscode/launch.json
 !.vscode/extensions.json
 
+# Perfiles de publicación (pueden contener credenciales)
+*.pubxml
+*.pubxml.user
+*.azurePubxml
+*.publishproj
+
 # =========================
 # Tests y cobertura
 # =========================
-TestResults/
 [Tt]est[Rr]esult*/
+TestResults/
 *.trx
 coverage/
 coverage*.json
@@ -48,6 +56,10 @@ coverage*.xml
 .coverage
 lcov.info
 BenchmarkDotNet.Artifacts/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
 
 # =========================
 # NuGet
@@ -68,8 +80,12 @@ project.lock.json
 !.env.example
 appsettings.Development.json
 appsettings.Local.json
+appsettings.*.local.json
 appsettings.*.Local.json
+appsettings.Production.json
+appsettings.Staging.json
 secrets.json
+*.secrets.json
 *.pfx
 *.pem
 *.key
@@ -82,6 +98,8 @@ launchSettings.json
 *.ldf
 *.ndf
 *.db
+*.db-shm
+*.db-wal
 *.sqlite
 *.sqlite3
 *.bak
@@ -96,35 +114,54 @@ docker-compose.override.yml
 .docker/
 
 # =========================
-# Logs (Serilog, etc.)
+# Logs
 # =========================
 *.log
 logs/
 
 # =========================
-# Node / Frontend (Angular o React, fase 4)
+# Node / Angular / frontend
 # =========================
 node_modules/
 dist/
-.angular/
-.next/
 build/
+.angular/
+.cache/
+.parcel-cache/
+.turbo/
+.sass-cache/
+*.tsbuildinfo
+.npm/
+.yarn/cache/
+.pnpm-store/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+.pnpm-debug.log*
 .eslintcache
 
 # =========================
-# Sistema operativo
+# Sistema operativo / editores
 # =========================
 .DS_Store
 Thumbs.db
 ehthumbs.db
-Desktop.ini
+[Dd]esktop.ini
 $RECYCLE.BIN/
+*.swp
+*.swo
+*.tmp
+*.temp
+*~
+*.orig
+*.rej
 
 # =========================
-# Archivos subidos por usuarios (fotos de socios, comprobantes)
+# Archivos subidos por usuarios
 # =========================
 uploads/
 wwwroot/uploads/
+
+# Nota: .config/dotnet-tools.json NO se ignora. Es el manifest de dotnet-ef
+# y conviene versionarlo para que otros puedan restaurar la herramienta.
+# Tampoco se ignoran package-lock.json / pnpm-lock.yaml / yarn.lock.

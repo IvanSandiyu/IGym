@@ -1,0 +1,128 @@
+export interface Paginado<T> {
+  items: T[];
+  total: number;
+  pagina: number;
+  tamanoPagina: number;
+  totalPaginas: number;
+  hayPaginaSiguiente: boolean;
+}
+
+export interface MembresiaResumen {
+  id: number;
+  planId: number;
+  plan: string;
+  inicio: string;
+  fin: string;
+  estado: string;
+  vigente: boolean;
+  precio: number;
+  moneda: string;
+}
+
+export interface Socio {
+  id: number;
+  documento: string;
+  nombre: string;
+  apellido: string;
+  nombreCompleto: string;
+  telefono: string;
+  email: string | null;
+  fechaAlta: string;
+  activo: boolean;
+  membresiaActual: MembresiaResumen | null;
+}
+
+export interface Plan {
+  id: number;
+  nombre: string;
+  precio: number;
+  moneda: string;
+  duracionDias: number;
+  activo: boolean;
+}
+
+export interface Membresia {
+  id: number;
+  socioId: number;
+  socio: string;
+  documento: string;
+  planId: number;
+  plan: string;
+  inicio: string;
+  fin: string;
+  estado: string;
+  vigente: boolean;
+  precioPagado: number;
+  moneda: string;
+  fechaCreacion: string;
+}
+
+export interface Pago {
+  id: number;
+  numeroRecibo: string;
+  socioId: number;
+  socio: string;
+  documento: string;
+  monto: number;
+  moneda: string;
+  medioPago: string;
+  fechaPago: string;
+  observaciones: string | null;
+  membresia: MembresiaResumen | null;
+}
+
+export interface Ingreso {
+  id: number;
+  fechaHora: string;
+  autorizado: boolean;
+  motivoRechazo: string | null;
+  documentoIngresado: string;
+  socioId: number | null;
+  socio: string | null;
+  membresiaId: number | null;
+}
+
+export interface ResultadoIngreso {
+  ingresoId: number;
+  autorizado: boolean;
+  mensaje: string;
+  socio: Socio | null;
+  membresia: MembresiaResumen | null;
+  ultimoIngresoUtc: string | null;
+  proximoIngresoUtc: string | null;
+}
+
+export interface ResumenGeneral {
+  sociosTotal: number;
+  sociosActivos: number;
+  sociosSinMembresia: number;
+  membresiasActivas: number;
+  membresiasVencidas: number;
+  ingresosHoy: number;
+  ingresosRechazadosHoy: number;
+  recaudacionMes: number;
+  pagosMes: number;
+  moneda: string;
+}
+
+export interface RecaudacionPorDia {
+  fecha: string;
+  cantidadPagos: number;
+  total: number;
+}
+
+export interface RecaudacionPorMedio {
+  medioPago: string;
+  cantidadPagos: number;
+  total: number;
+}
+
+export interface Recaudacion {
+  desde: string;
+  hasta: string;
+  total: number;
+  cantidadPagos: number;
+  moneda: string;
+  porDia: RecaudacionPorDia[];
+  porMedio: RecaudacionPorMedio[];
+}

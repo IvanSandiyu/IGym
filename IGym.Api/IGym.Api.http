@@ -1,0 +1,104 @@
+@baseUrl = http://localhost:5143
+@token = PEGAR_TOKEN_AQUI
+@adminPassword = REEMPLAZAR_CON_LA_CLAVE_CONFIGURADA_EN_USER_SECRETS
+
+### Health
+GET {{baseUrl}}/health
+
+### Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "nombreUsuario": "admin",
+  "password": "{{adminPassword}}"
+}
+
+### Usuario actual
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### Planes
+GET {{baseUrl}}/api/planes
+Authorization: Bearer {{token}}
+
+### Crear socio
+POST {{baseUrl}}/api/socios
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "documento": "30111222",
+  "nombre": "Juan",
+  "apellido": "Perez",
+  "telefono": "+54 9 11 5555-1234"
+}
+
+### Listar socios
+GET {{baseUrl}}/api/socios?pagina=1&tamanoPagina=20
+Authorization: Bearer {{token}}
+
+### Buscar socio por DNI
+GET {{baseUrl}}/api/socios/dni/30111222
+Authorization: Bearer {{token}}
+
+### Actualizar socio
+PUT {{baseUrl}}/api/socios/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nombre": "Juan Carlos",
+  "apellido": "Perez",
+  "telefono": "1144445555",
+  "email": "juan@example.com"
+}
+
+### Desactivar socio
+PATCH {{baseUrl}}/api/socios/1/estado
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "activo": false
+}
+
+### Registrar pago (genera membresía)
+POST {{baseUrl}}/api/pagos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "socioId": 1,
+  "medioPago": "Efectivo",
+  "observaciones": "Cuota mensual"
+}
+
+### Listar pagos
+GET {{baseUrl}}/api/pagos?pagina=1&tamanoPagina=20
+Authorization: Bearer {{token}}
+
+### Listar membresías de un socio
+GET {{baseUrl}}/api/membresias?socioId=1
+Authorization: Bearer {{token}}
+
+### Check-in por DNI
+POST {{baseUrl}}/api/checkins
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "documento": "30111222"
+}
+
+### Ingresos del día
+GET {{baseUrl}}/api/checkins?fecha=2026-11-27
+Authorization: Bearer {{token}}
+
+### Resumen general
+GET {{baseUrl}}/api/reportes/resumen
+Authorization: Bearer {{token}}
+
+### Recaudación del mes actual
+GET {{baseUrl}}/api/reportes/recaudacion
+Authorization: Bearer {{token}}

@@ -1,0 +1,37 @@
+<div class="page-header">
+  <div>
+    <h1>Planes</h1>
+    <p>Planes de membresía disponibles. Por ahora existe una única cuota mensual.</p>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+<div class="card">
+  @if (cargando()) {
+    <div class="empty">Cargando planes…</div>
+  } @else if (planes().length === 0) {
+    <div class="empty">
+      <strong>No hay planes</strong>
+      El plan inicial se crea automáticamente al iniciar la API.
+    </div>
+  } @else {
+    <div class="grid grid-2">
+      @for (plan of planes(); track plan.id) {
+        <div class="plan-card" [class.inactivo]="!plan.activo">
+          <div class="plan-top">
+            <div class="plan-icono">◆</div>
+            <span class="badge" [class]="plan.activo ? 'badge-success' : 'badge-danger'">
+              {{ plan.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </div>
+          <h2>{{ plan.nombre }}</h2>
+          <div class="plan-precio">{{ formatoMoneda(plan.precio, plan.moneda) }}</div>
+          <div class="muted">Duración: {{ plan.duracionDias }} días</div>
+        </div>
+      }
+    </div>
+  }
+</div>

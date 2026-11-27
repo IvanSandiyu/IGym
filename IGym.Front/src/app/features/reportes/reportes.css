@@ -1,0 +1,65 @@
+.kpi-destacado {
+  border-color: #c7d2fe;
+  background: linear-gradient(150deg, #ffffff 40%, #eef2ff 100%);
+}
+
+.resumen-recaudacion {
+  display: flex;
+  gap: 36px;
+  flex-wrap: wrap;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  margin-bottom: 22px;
+}
+
+.resumen-recaudacion div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.resumen-recaudacion strong {
+  font-size: 18px;
+}
+
+.reportes-grid {
+  margin-top: 6px;
+}
+
+.barras {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.barra-fila {
+  display: grid;
+  grid-template-columns: 74px 1fr 100px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.barra-fecha {
+  color: var(--muted);
+}
+
+.barra-pista {
+  height: 10px;
+  background: var(--surface-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.barra {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), #818cf8);
+  border-radius: 999px;
+}
+
+.barra-valor {
+  text-align: right;
+  font-weight: 700;
+}

@@ -1,0 +1,154 @@
+import { FormsModule, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { Pago, Plan, Paginado, Socio } from '../../core/models/api.models';
+import { CatalogosService } from '../../core/services/catalogos.service';
+import { PagosService } from '../../core/services/pagos.service';
+import { SociosService } from '../../core/services/socios.service';
+import { mensajeDeError } from '../../core/utils/errores';
+import { fechaCorta, fechaHora, moneda } from '../../core/utils/formato';
+
+@Component({
+  selector: 'app-pagos',
+  imports: [ReactiveFormsModule, FormsModule],
+  templateUrl: './pagos.html',
+  styleUrl: './pagos.css',
+})
+export class Pagos implements OnInit {
+  private readonly service = inject(PagosService);
+  private readonly sociosService = inject(SociosService);
+  private readonly catalogos = inject(CatalogosService);
+  private readonly fb = inject(FormBuilder);
+
+  readonly pagos = signal<Pago[]>([]);
+  readonly pagina = signal(1);
+  readonly total = signal(0);
+  readonly totalPaginas = signal(0);
+  readonly socioId = signal<number | null>(null);
+  readonly desde = signal('');
+  readonly hasta = signal('');
+  readonly medioPago = signal('');
+  readonly cargando = signal(false);
+  readonly error = signal<string | null>(null);
+  readonly mensaje = signal<string | null>(null);
+  readonly formularioVisible = signal(false);
+  readonly guardando = signal(false);
+  readonly socios = signal<Socio[]>([]);
+  readonly planes = signal<Plan[]>([]);
+  readonly ultimoPago = signal<Pago | null>(null);
+  readonly formatoFecha = fechaCorta;
+  readonly formatoFechaHora = fechaHora;
+  readonly formatoMoneda = moneda;
+
+  readonly form = this.fb.nonNullable.group({
+    socioId: [0, [Validators.required, Validators.min(1)]],
+    medioPago: ['Efectivo', [Validators.required]],
+    planId: [null as number | null],
+    observaciones: ['', [Validators.maxLength(500)]],
+  });
+
+  ngOnInit(): void {
+    this.cargar();
+  }
+
+  cargar(): void {
+    this.cargando.set(true);
+    this.error.set(null);
+
+    this.service
+      .listar({
+        socioId: this.socioId() ?? undefined,
+        desde: this.desde() || undefined,
+        hasta: this.hasta() || undefined,
+        medioPago: this.medioPago() || undefined,
+        pagina: this.pagina(),
+        tamanoPagina: 10,
+      })
+      .subscribe({
+        next: (respuesta: Paginado<Pago>) => {
+          this.pagos.set(respuesta.items);
+          this.total.set(respuesta.total);
+          this.totalPaginas.set(respuesta.totalPaginas);
+          this.cargando.set(false);
+        },
+        error: (err) => {
+          this.error.set(mensajeDeError(err, 'No se pudo cargar los pagos.'));
+          this.cargando.set(false);
+        },
+      });
+  }
+
+  aplicarFiltros(): void {
+    this.pagina.set(1);
+    this.cargar();
+  }
+
+  cambiarPagina(nueva: number): void {
+    if (nueva < 1 || nueva > Math.max(1, this.totalPaginas())) {
+      return;
+    }
+    this.pagina.set(nueva);
+    this.cargar();
+  }
+
+  haySiguiente(): boolean {
+    return this.pagina() < Math.max(1, this.totalPaginas());
+  }
+
+  max(a: number, b: number): number {
+    return Math.max(a, b);
+  }
+
+  abrirNuevo(): void {
+    this.error.set(null);
+    this.mensaje.set(null);
+    this.ultimoPago.set(null);
+    this.form.reset({ socioId: 0, medioPago: 'Efectivo', planId: null, observaciones: '' });
+    this.formularioVisible.set(true);
+
+    this.sociosService.listar({ soloActivos: true, tamanoPagina: 100 }).subscribe({
+      next: (respuesta) => this.socios.set(respuesta.items),
+      error: (err) => this.error.set(mensajeDeError(err, 'No se pudo cargar la lista de socios.')),
+    });
+
+    this.catalogos.listarPlanes(true).subscribe({
+      next: (datos) => this.planes.set(datos),
+      error: (err) => this.error.set(mensajeDeError(err, 'No se pudo cargar la lista de planes.')),
+    });
+  }
+
+  cerrarFormulario(): void {
+    this.formularioVisible.set(false);
+    this.guardando.set(false);
+  }
+
+  guardar(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    this.guardando.set(true);
+    this.error.set(null);
+    const valores = this.form.getRawValue();
+
+    this.service
+      .registrar({
+        socioId: valores.socioId,
+        medioPago: valores.medioPago,
+        planId: valores.planId || null,
+        observaciones: valores.observaciones || null,
+      })
+      .subscribe({
+        next: (pago) => {
+          this.ultimoPago.set(pago);
+          this.mensaje.set(`Pago ${pago.numeroRecibo} registrado. Membresía generada correctamente.`);
+          this.guardando.set(false);
+          this.cargar();
+        },
+        error: (err) => {
+          this.error.set(mensajeDeError(err, 'No se pudo registrar el pago.'));
+          this.guardando.set(false);
+        },
+      });
+  }
+}

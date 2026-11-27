@@ -1,0 +1,136 @@
+<div class="page-header">
+  <div>
+    <h1>Control de ingresos</h1>
+    <p>Autorizá el acceso al gimnasio ingresando el DNI del socio.</p>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+<div class="grid checkin-grid">
+  <div class="card checkin-card">
+    <div class="card-header">
+      <h2>Registrar ingreso</h2>
+    </div>
+    <form (ngSubmit)="registrar()" novalidate>
+      <div class="field">
+        <label for="dni">DNI del socio</label>
+        <input
+          id="dni"
+          type="text"
+          inputmode="numeric"
+          [ngModelOptions]="{standalone: true}" [ngModel]="documento()"
+          (ngModelChange)="documento.set($event)"
+          placeholder="Ej.: 30111222"
+          maxlength="8"
+        />
+      </div>
+      <button class="btn btn-primary checkin-btn" type="submit" [disabled]="enviando()">
+        {{ enviando() ? 'Verificando…' : 'Verificar e ingresar' }}
+      </button>
+    </form>
+  </div>
+
+  <div class="card resultado-card">
+    @if (resultado(); as res) {
+      <div class="resultado" [class.autorizado]="res.autorizado" [class.rechazado]="!res.autorizado">
+        <div class="resultado-icono">{{ res.autorizado ? '✓' : '✕' }}</div>
+        <div>
+          <h2>{{ res.autorizado ? 'Ingreso autorizado' : 'Ingreso rechazado' }}</h2>
+          <p>{{ res.mensaje }}</p>
+          @if (res.socio; as socio) {
+            <div class="resultado-datos">
+              <strong>{{ socio.nombreCompleto }}</strong>
+              <span>DNI {{ socio.documento }}</span>
+              @if (res.membresia; as membresia) {
+                <span>{{ membresia.plan }} · válida hasta {{ formatoFecha(membresia.fin) }}</span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="empty">
+        <strong>Sin resultado</strong>
+        Ingresá un DNI para verificar la membresía del socio.
+      </div>
+    }
+  </div>
+</div>
+
+<div class="card historial">
+  <div class="card-header">
+    <h2>Historial de ingresos</h2>
+    <span class="muted small">{{ total() }} registro(s)</span>
+  </div>
+
+  <form class="toolbar" (ngSubmit)="aplicarFiltros()">
+    <div class="field">
+      <label for="hFecha">Fecha</label>
+      <input id="hFecha" type="date" [ngModelOptions]="{standalone: true}" [ngModel]="fecha()" (ngModelChange)="fecha.set($event)" />
+    </div>
+    <div class="field">
+      <label for="hSocio">ID de socio</label>
+      <input id="hSocio" type="number" min="1" [ngModelOptions]="{standalone: true}" [ngModel]="socioId()" (ngModelChange)="socioId.set($event)" placeholder="Todos" />
+    </div>
+    <div class="field">
+      <label for="hAutorizado">Resultado</label>
+      <select id="hAutorizado" [ngModelOptions]="{standalone: true}" [ngModel]="filtroAutorizado()" (ngModelChange)="filtroAutorizado.set($event)">
+        <option value="">Todos</option>
+        <option value="true">Autorizados</option>
+        <option value="false">Rechazados</option>
+      </select>
+    </div>
+    <button class="btn btn-secondary" type="submit">Filtrar</button>
+  </form>
+
+  <div class="table-wrapper historial-tabla">
+    @if (cargando()) {
+      <div class="empty">Cargando ingresos…</div>
+    } @else if (ingresos().length === 0) {
+      <div class="empty">
+        <strong>No hay ingresos registrados</strong>
+        Los resultados de los controles aparecen aquí.
+      </div>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha y hora</th>
+            <th>DNI ingresado</th>
+            <th>Socio</th>
+            <th>Resultado</th>
+            <th>Motivo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ingreso of ingresos(); track ingreso.id) {
+            <tr>
+              <td class="muted">{{ formatoFechaHora(ingreso.fechaHora) }}</td>
+              <td>{{ ingreso.documentoIngresado }}</td>
+              <td>{{ ingreso.socio || '—' }}</td>
+              <td>
+                <span class="badge" [class]="ingreso.autorizado ? 'badge-success' : 'badge-danger'">
+                  {{ ingreso.autorizado ? 'Autorizado' : 'Rechazado' }}
+                </span>
+              </td>
+              <td class="muted">{{ motivoLegible(ingreso.motivoRechazo) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+
+  <div class="pagination">
+    <button class="btn btn-secondary btn-small" type="button" [disabled]="pagina() <= 1" (click)="cambiarPagina(pagina() - 1)">
+      ← Anterior
+    </button>
+    <span>Página {{ pagina() }} de {{ max(1, totalPaginas()) }}</span>
+    <button class="btn btn-secondary btn-small" type="button" [disabled]="!haySiguiente()" (click)="cambiarPagina(pagina() + 1)">
+      Siguiente →
+    </button>
+  </div>
+</div>

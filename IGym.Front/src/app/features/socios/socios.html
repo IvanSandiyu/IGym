@@ -1,0 +1,197 @@
+<div class="page-header">
+  <div>
+    <h1>Socios</h1>
+    <p>Alta, edición y baja lógica de socios del gimnasio.</p>
+  </div>
+  <button class="btn btn-primary" type="button" (click)="abrirNuevo()">+ Nuevo socio</button>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+@if (mensaje()) {
+  <div class="alert alert-success">{{ mensaje() }}</div>
+}
+
+<div class="card">
+  <div class="card-header">
+    <form class="toolbar" (ngSubmit)="aplicarFiltros()">
+      <div class="field">
+        <label for="buscar">Buscar</label>
+        <input
+          id="buscar"
+          type="text"
+          [ngModelOptions]="{standalone: true}" [ngModel]="busqueda()"
+          (ngModelChange)="busqueda.set($event)"
+          placeholder="Nombre, apellido o DNI"
+        />
+      </div>
+      <div class="field">
+        <label for="estado">Estado</label>
+        <select id="estado" [ngModelOptions]="{standalone: true}" [ngModel]="soloActivos()" (ngModelChange)="soloActivos.set($event)">
+          <option [ngValue]="false">Todos</option>
+          <option [ngValue]="true">Solo activos</option>
+        </select>
+      </div>
+      <button class="btn btn-secondary" type="submit">Filtrar</button>
+    </form>
+    <span class="muted small">{{ total() }} socio(s)</span>
+  </div>
+
+  @if (cargando()) {
+    <div class="empty">Cargando socios…</div>
+  } @else if (socios().length === 0) {
+    <div class="empty">
+      <strong>No hay socios para mostrar</strong>
+      Cargá el primero con el botón «Nuevo socio».
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>DNI</th>
+            <th>Socio</th>
+            <th>Teléfono</th>
+            <th>Membresía actual</th>
+            <th>Alta</th>
+            <th>Estado</th>
+            <th class="text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (socio of socios(); track socio.id) {
+            <tr>
+              <td class="muted">{{ socio.documento }}</td>
+              <td>
+                <strong>{{ socio.nombreCompleto }}</strong>
+                @if (socio.email) {
+                  <div class="small muted">{{ socio.email }}</div>
+                }
+              </td>
+              <td>{{ socio.telefono }}</td>
+              <td>
+                @if (socio.membresiaActual; as membresia) {
+                  <span class="badge" [class]="membresia.vigente ? 'badge-success' : 'badge-warning'">
+                    {{ membresia.plan }} · hasta {{ formatoFecha(membresia.fin) }}
+                  </span>
+                  <div class="small muted">{{ formatoMoneda(membresia.precio, membresia.moneda) }}</div>
+                } @else {
+                  <span class="badge badge-neutral">Sin membresía</span>
+                }
+              </td>
+              <td class="muted">{{ formatoFecha(socio.fechaAlta) }}</td>
+              <td>
+                <span class="badge" [class]="socio.activo ? 'badge-success' : 'badge-danger'">
+                  {{ socio.activo ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td class="text-right">
+                <div class="actions" style="justify-content: flex-end">
+                  <button class="btn btn-secondary btn-small" type="button" (click)="abrirEditar(socio)">
+                    Editar
+                  </button>
+                  <button
+                    class="btn btn-small"
+                    [class]="socio.activo ? 'btn-danger' : 'btn-secondary'"
+                    type="button"
+                    (click)="cambiarEstado(socio)"
+                  >
+                    {{ socio.activo ? 'Desactivar' : 'Activar' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <button class="btn btn-secondary btn-small" type="button" [disabled]="pagina() <= 1" (click)="cambiarPagina(pagina() - 1)">
+        ← Anterior
+      </button>
+      <span>Página {{ pagina() }} de {{ max(1, totalPaginas()) }}</span>
+      <button
+        class="btn btn-secondary btn-small"
+        type="button"
+        [disabled]="!haySiguiente()"
+        (click)="cambiarPagina(pagina() + 1)"
+      >
+        Siguiente →
+      </button>
+    </div>
+  }
+</div>
+
+@if (formularioVisible()) {
+  <div class="modal-backdrop" (click)="cerrarFormulario()"></div>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="card" (click)="$event.stopPropagation()">
+      <div class="card-header">
+        <h2>{{ editando() ? 'Editar socio' : 'Nuevo socio' }}</h2>
+        <button class="btn btn-secondary btn-small" type="button" (click)="cerrarFormulario()">✕</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="documento">DNI</label>
+            <input
+              id="documento"
+              type="text"
+              formControlName="documento"
+              placeholder="7 u 8 dígitos"
+              [readonly]="!!editando()"
+              [class.input-error]="invalidado('documento')"
+            />
+            @if (invalidado('documento')) {
+              <span class="error-text">El DNI debe tener 7 u 8 dígitos.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="nombre">Nombre</label>
+            <input id="nombre" type="text" formControlName="nombre" [class.input-error]="invalidado('nombre')" />
+            @if (invalidado('nombre')) {
+              <span class="error-text">Ingresá al menos 2 caracteres.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="apellido">Apellido</label>
+            <input id="apellido" type="text" formControlName="apellido" [class.input-error]="invalidado('apellido')" />
+            @if (invalidado('apellido')) {
+              <span class="error-text">Ingresá al menos 2 caracteres.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="telefono">Teléfono</label>
+            <input
+              id="telefono"
+              type="text"
+              formControlName="telefono"
+              placeholder="+54 9 11 5555-1234"
+              [class.input-error]="invalidado('telefono')"
+            />
+            @if (invalidado('telefono')) {
+              <span class="error-text">Ingresá un teléfono válido (mínimo 6 dígitos).</span>
+            }
+          </div>
+          <div class="field full">
+            <label for="email">Email (opcional)</label>
+            <input id="email" type="email" formControlName="email" [class.input-error]="invalidado('email')" />
+            @if (invalidado('email')) {
+              <span class="error-text">El email no es válido.</span>
+            }
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-secondary" type="button" (click)="cerrarFormulario()">Cancelar</button>
+          <button class="btn btn-primary" type="submit" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : 'Guardar' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

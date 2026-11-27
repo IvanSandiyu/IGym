@@ -7,15 +7,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Common\" />
-    <Folder Include="Members\" />
-    <Folder Include="Memberships\" />
-    <Folder Include="CheckIns\" />
-    <Folder Include="Classes\" />
-    <Folder Include="Bookings\" />
-    <Folder Include="Reports\" />
-    <Folder Include="Routines\" />
-    <Folder Include="Payments\" />
+    <PackageReference Include="FluentValidation" Version="11.11.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.11.0" />
+    <PackageReference Include="MediatR" Version="12.5.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.17" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.17" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IGym.Domain\IGym.Domain.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,0 +1,167 @@
+<div class="page-header">
+  <div>
+    <h1>Pagos</h1>
+    <p>Registro de cuotas y generación automática de membresías.</p>
+  </div>
+  <button class="btn btn-primary" type="button" (click)="abrirNuevo()">+ Registrar pago</button>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+@if (mensaje()) {
+  <div class="alert alert-success">{{ mensaje() }}</div>
+}
+
+<div class="card">
+  <div class="card-header">
+    <form class="toolbar" (ngSubmit)="aplicarFiltros()">
+      <div class="field">
+        <label for="fSocio">ID de socio</label>
+        <input id="fSocio" type="number" min="1" [ngModelOptions]="{standalone: true}" [ngModel]="socioId()" (ngModelChange)="socioId.set($event)" placeholder="Todos" />
+      </div>
+      <div class="field">
+        <label for="fDesde">Desde</label>
+        <input id="fDesde" type="date" [ngModelOptions]="{standalone: true}" [ngModel]="desde()" (ngModelChange)="desde.set($event)" />
+      </div>
+      <div class="field">
+        <label for="fHasta">Hasta</label>
+        <input id="fHasta" type="date" [ngModelOptions]="{standalone: true}" [ngModel]="hasta()" (ngModelChange)="hasta.set($event)" />
+      </div>
+      <div class="field">
+        <label for="fMedio">Medio de pago</label>
+        <select id="fMedio" [ngModelOptions]="{standalone: true}" [ngModel]="medioPago()" (ngModelChange)="medioPago.set($event)">
+          <option value="">Todos</option>
+          <option value="Efectivo">Efectivo</option>
+          <option value="Transferencia">Transferencia</option>
+        </select>
+      </div>
+      <button class="btn btn-secondary" type="submit">Filtrar</button>
+    </form>
+    <span class="muted small">{{ total() }} pago(s)</span>
+  </div>
+
+  @if (cargando()) {
+    <div class="empty">Cargando pagos…</div>
+  } @else if (pagos().length === 0) {
+    <div class="empty">
+      <strong>No hay pagos registrados</strong>
+      Registrá el primero con el botón «Registrar pago».
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Recibo</th>
+            <th>Socio</th>
+            <th>Fecha</th>
+            <th>Medio</th>
+            <th>Monto</th>
+            <th>Membresía</th>
+            <th>Observaciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (pago of pagos(); track pago.id) {
+            <tr>
+              <td class="muted">{{ pago.numeroRecibo }}</td>
+              <td>
+                <strong>{{ pago.socio }}</strong>
+                <div class="small muted">{{ pago.documento }}</div>
+              </td>
+              <td>{{ formatoFechaHora(pago.fechaPago) }}</td>
+              <td><span class="badge badge-info">{{ pago.medioPago }}</span></td>
+              <td><strong>{{ formatoMoneda(pago.monto, pago.moneda) }}</strong></td>
+              <td>
+                @if (pago.membresia; as membresia) {
+                  <span class="badge" [class]="membresia.vigente ? 'badge-success' : 'badge-warning'">
+                    {{ formatoFecha(membresia.inicio) }} → {{ formatoFecha(membresia.fin) }}
+                  </span>
+                } @else {
+                  <span class="badge badge-neutral">Sin membresía</span>
+                }
+              </td>
+              <td class="muted">{{ pago.observaciones || '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination">
+      <button class="btn btn-secondary btn-small" type="button" [disabled]="pagina() <= 1" (click)="cambiarPagina(pagina() - 1)">
+        ← Anterior
+      </button>
+      <span>Página {{ pagina() }} de {{ max(1, totalPaginas()) }}</span>
+      <button class="btn btn-secondary btn-small" type="button" [disabled]="!haySiguiente()" (click)="cambiarPagina(pagina() + 1)">
+        Siguiente →
+      </button>
+    </div>
+  }
+</div>
+
+@if (formularioVisible()) {
+  <div class="modal-backdrop" (click)="cerrarFormulario()"></div>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="card" (click)="$event.stopPropagation()">
+      <div class="card-header">
+        <h2>Registrar pago</h2>
+        <button class="btn btn-secondary btn-small" type="button" (click)="cerrarFormulario()">✕</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="socio">Socio</label>
+            <select id="socio" formControlName="socioId" [class.input-error]="form.controls.socioId.invalid && form.controls.socioId.touched">
+              <option [ngValue]="0">Seleccione un socio</option>
+              @for (socio of socios(); track socio.id) {
+                <option [ngValue]="socio.id">{{ socio.documento }} · {{ socio.nombreCompleto }}</option>
+              }
+            </select>
+            @if (form.controls.socioId.invalid && form.controls.socioId.touched) {
+              <span class="error-text">Seleccione un socio activo.</span>
+            }
+          </div>
+          <div class="field">
+            <label for="medio">Medio de pago</label>
+            <select id="medio" formControlName="medioPago">
+              <option value="Efectivo">Efectivo</option>
+              <option value="Transferencia">Transferencia</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="plan">Plan (opcional)</label>
+            <select id="plan" formControlName="planId">
+              <option [ngValue]="null">Plan activo por defecto</option>
+              @for (plan of planes(); track plan.id) {
+                <option [ngValue]="plan.id">{{ plan.nombre }} · {{ formatoMoneda(plan.precio, plan.moneda) }}</option>
+              }
+            </select>
+          </div>
+          <div class="field full">
+            <label for="observaciones">Observaciones (opcional)</label>
+            <textarea id="observaciones" rows="2" formControlName="observaciones" maxlength="500"></textarea>
+          </div>
+        </div>
+
+        @if (ultimoPago()) {
+          <div class="alert alert-success resultado">
+            Recibo <strong>{{ ultimoPago()?.numeroRecibo }}</strong> ·
+            {{ formatoMoneda(ultimoPago()?.monto, ultimoPago()?.moneda) }} ·
+            Membresía:
+            {{ formatoFecha(ultimoPago()?.membresia?.inicio) }} → {{ formatoFecha(ultimoPago()?.membresia?.fin) }}
+          </div>
+        }
+
+        <div class="modal-actions">
+          <button class="btn btn-secondary" type="button" (click)="cerrarFormulario()">Cerrar</button>
+          <button class="btn btn-primary" type="submit" [disabled]="guardando()">
+            {{ guardando() ? 'Registrando…' : 'Registrar pago' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

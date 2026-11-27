@@ -1,0 +1,64 @@
+<div class="login-page">
+  <section class="brand">
+    <div class="logo">IG<span>ym</span></div>
+    <h1>Tu gimnasio, bajo control.</h1>
+    <p>
+      Socios, membresías, pagos e ingresos en un solo lugar. Ingresá con tu usuario de
+      administrador para acceder al panel.
+    </p>
+    <div class="features">
+      <div><span>✓</span> Altas y edición de socios</div>
+      <div><span>✓</span> Registro de pagos y membresías</div>
+      <div><span>✓</span> Control de ingresos por DNI</div>
+      <div><span>✓</span> Reportes de recaudación</div>
+    </div>
+  </section>
+
+  <section class="login-panel">
+    <form class="login-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="eyebrow">ACCESO ADMINISTRADOR</div>
+      <h2>Iniciar sesión</h2>
+      <p class="subtitle">Ingresá tus credenciales para continuar.</p>
+
+      @if (error()) {
+        <div class="alert alert-error">{{ error() }}</div>
+      }
+
+      <div class="field">
+        <label for="usuario">Usuario</label>
+        <input
+          id="usuario"
+          type="text"
+          formControlName="nombreUsuario"
+          autocomplete="username"
+          placeholder="admin"
+          [class.input-error]="form.controls.nombreUsuario.invalid && form.controls.nombreUsuario.touched"
+        />
+        @if (form.controls.nombreUsuario.invalid && form.controls.nombreUsuario.touched) {
+          <span class="error-text">Ingresá el usuario.</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="••••••••"
+          [class.input-error]="form.controls.password.invalid && form.controls.password.touched"
+        />
+        @if (form.controls.password.invalid && form.controls.password.touched) {
+          <span class="error-text">Ingresá la contraseña.</span>
+        }
+      </div>
+
+      <button class="btn btn-primary login-btn" type="submit" [disabled]="cargando()">
+        {{ cargando() ? 'Ingresando…' : 'Ingresar al panel' }}
+      </button>
+
+      <p class="hint">¿Olvidaste tu contraseña? Contactá al administrador del sistema.</p>
+    </form>
+  </section>
+</div>

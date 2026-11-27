@@ -1,0 +1,78 @@
+<div class="kiosco">
+  <header class="kiosco-header">
+    <div class="marca">
+      <span class="marca-icono">IG</span>
+      <div>
+        <strong>IGym</strong>
+        <span>Control de ingreso</span>
+      </div>
+    </div>
+  </header>
+
+  @if (estado() === 'bienvenido') {
+    @if (respuesta(); as r) {
+      <section class="cartel cartel-ok" role="status" aria-live="polite">
+        <div class="icono-resultado">✓</div>
+        <p class="eyebrow">Acceso permitido · Puerta abierta</p>
+        <h1>Bienvenido, {{ r.socio?.nombreCompleto }} a IGym.</h1>
+        <div class="detalles">
+          <div>
+            <span>Última vez que ingresó</span>
+            <strong>
+              {{ r.ultimoIngresoUtc ? formatoFechaHora(r.ultimoIngresoUtc) : 'Es su primer ingreso' }}
+            </strong>
+          </div>
+          <div>
+            <span>Vencimiento de la cuota</span>
+            <strong>{{ formatoFecha(r.membresia?.fin) }}</strong>
+          </div>
+        </div>
+        <p class="cuenta">Volviendo al teclado en 3 segundos…</p>
+      </section>
+    }
+  } @else if (estado() === 'rechazado') {
+    <section class="cartel cartel-error" role="alert">
+      <div class="icono-resultado">×</div>
+      <h1>Acceso no permitido</h1>
+      <p>{{ error() || respuesta()?.mensaje }}</p>
+      <p class="cuenta">Volviendo al teclado…</p>
+    </section>
+  } @else {
+    <section class="panel">
+      <p class="eyebrow">Ingreso de socios</p>
+      <h1>Ingrese su DNI</h1>
+      <p class="ayuda">Use el teclado numérico y presione Aceptar.</p>
+
+      <div class="pantalla" [class.pantalla-error]="error()">
+        <span>DNI</span>
+        <strong>{{ documento() || '—' }}</strong>
+        <small>{{ documento().length }}/8 dígitos</small>
+      </div>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <div class="teclado">
+        @for (tecla of teclas; track tecla) {
+          <button
+            type="button"
+            [class.tecla-accion]="tecla === 'Borrar' || tecla === 'Aceptar'"
+            [class.tecla-aceptar]="tecla === 'Aceptar'"
+            [disabled]="
+              estado() === 'enviando' ||
+              (tecla !== 'Borrar' && tecla !== 'Aceptar' && documento().length >= 8)
+            "
+            (click)="presionar(tecla)"
+          >
+            {{ tecla }}
+          </button>
+        }
+      </div>
+
+      @if (estado() === 'enviando') {
+        <p class="enviando">Verificando acceso…</p>
+      }
+    </section>
+  }
+</div>

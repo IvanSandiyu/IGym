@@ -1,0 +1,76 @@
+.checkin-grid {
+  grid-template-columns: minmax(260px, 0.9fr) minmax(300px, 1.1fr);
+  align-items: stretch;
+}
+
+.checkin-btn {
+  width: 100%;
+  margin-top: 18px;
+  padding: 12px;
+}
+
+.resultado-card {
+  display: grid;
+  place-items: center;
+}
+
+.resultado {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 18px;
+  border-radius: 12px;
+}
+
+.resultado.autorizado {
+  background: var(--success-soft);
+  color: #065f46;
+}
+
+.resultado.rechazado {
+  background: var(--danger-soft);
+  color: #991b1b;
+}
+
+.resultado-icono {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.7);
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.resultado h2 {
+  font-size: 20px;
+}
+
+.resultado p {
+  margin-top: 4px;
+}
+
+.resultado-datos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.historial {
+  margin-top: 22px;
+}
+
+.historial-tabla {
+  margin-top: 18px;
+}
+
+@media (max-width: 760px) {
+  .checkin-grid {
+    grid-template-columns: 1fr;
+  }
+}

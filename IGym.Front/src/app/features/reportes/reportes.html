@@ -1,0 +1,120 @@
+<div class="page-header">
+  <div>
+    <h1>Reportes</h1>
+    <p>Recaudación y estado general del gimnasio.</p>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+@if (resumen(); as datos) {
+  <div class="grid grid-4">
+    <div class="kpi">
+      <div class="kpi-label">Socios activos</div>
+      <div class="kpi-value">{{ datos.sociosActivos }}</div>
+      <div class="small muted">de {{ datos.sociosTotal }} registrados</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Membresías activas</div>
+      <div class="kpi-value">{{ datos.membresiasActivas }}</div>
+      <div class="small muted">{{ datos.membresiasVencidas }} vencidas</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Ingresos de hoy</div>
+      <div class="kpi-value">{{ datos.ingresosHoy }}</div>
+      <div class="small muted">{{ datos.ingresosRechazadosHoy }} rechazados</div>
+    </div>
+    <div class="kpi kpi-destacado">
+      <div class="kpi-label">Recaudación del mes</div>
+      <div class="kpi-value">{{ formatoMoneda(datos.recaudacionMes, datos.moneda) }}</div>
+      <div class="small muted">{{ datos.pagosMes }} pagos registrados</div>
+    </div>
+  </div>
+}
+
+<div class="card">
+  <div class="card-header">
+    <h2>Recaudación por período</h2>
+    <form class="toolbar" (ngSubmit)="cargarRecaudacion()">
+      <div class="field">
+        <label for="rDesde">Desde</label>
+        <input id="rDesde" type="date" [ngModelOptions]="{standalone: true}" [ngModel]="desde()" (ngModelChange)="desde.set($event)" />
+      </div>
+      <div class="field">
+        <label for="rHasta">Hasta</label>
+        <input id="rHasta" type="date" [ngModelOptions]="{standalone: true}" [ngModel]="hasta()" (ngModelChange)="hasta.set($event)" />
+      </div>
+      <button class="btn btn-secondary" type="submit" [disabled]="cargando()">Consultar</button>
+    </form>
+  </div>
+
+  @if (cargando()) {
+    <div class="empty">Calculando recaudación…</div>
+  } @else if (recaudacion(); as datos) {
+    <div class="resumen-recaudacion">
+      <div>
+        <span class="muted small">Total del período</span>
+        <strong>{{ formatoMoneda(datos.total, datos.moneda) }}</strong>
+      </div>
+      <div>
+        <span class="muted small">Cantidad de pagos</span>
+        <strong>{{ datos.cantidadPagos }}</strong>
+      </div>
+      <div>
+        <span class="muted small">Rango</span>
+        <strong>{{ formatoFecha(datos.desde) }} → {{ formatoFecha(datos.hasta) }}</strong>
+      </div>
+    </div>
+
+    <div class="grid grid-2 reportes-grid">
+      <div>
+        <h3>Por medio de pago</h3>
+        @if (datos.porMedio.length === 0) {
+          <p class="muted small">Sin pagos en el período.</p>
+        } @else {
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Medio</th>
+                  <th>Pagos</th>
+                  <th class="text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (medio of datos.porMedio; track medio.medioPago) {
+                  <tr>
+                    <td><span class="badge badge-info">{{ medio.medioPago }}</span></td>
+                    <td>{{ medio.cantidadPagos }}</td>
+                    <td class="text-right"><strong>{{ formatoMoneda(medio.total, datos.moneda) }}</strong></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+
+      <div>
+        <h3>Por día</h3>
+        @if (diasConPagos().length === 0) {
+          <p class="muted small">No hay pagos registrados en este rango.</p>
+        } @else {
+          <div class="barras">
+            @for (dia of diasConPagos(); track dia.fecha) {
+              <div class="barra-fila">
+                <span class="barra-fecha">{{ formatoFecha(dia.fecha) }}</span>
+                <div class="barra-pista">
+                  <div class="barra" [style.width.%]="porcentaje(dia.total)"></div>
+                </div>
+                <span class="barra-valor">{{ formatoMoneda(dia.total, datos.moneda) }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

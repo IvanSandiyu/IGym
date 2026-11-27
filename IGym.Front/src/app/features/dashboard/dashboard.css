@@ -1,0 +1,55 @@
+.kpi-destacado {
+  border-color: #c7d2fe;
+  background: linear-gradient(150deg, #ffffff 40%, #eef2ff 100%);
+}
+
+.accesos {
+  margin-top: 22px;
+}
+
+.acciones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.acceso {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.acceso:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.acceso-icono {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 18px;
+}
+
+.acceso strong,
+.acceso span {
+  display: block;
+}
+
+.acceso strong {
+  font-size: 13px;
+}
+
+.acceso span {
+  color: var(--muted);
+  font-size: 12px;
+}

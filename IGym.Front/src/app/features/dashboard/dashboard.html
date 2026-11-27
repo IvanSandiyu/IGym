@@ -1,0 +1,75 @@
+<div class="page-header">
+  <div>
+    <h1>Panel general</h1>
+    <p>Resumen de la actividad del gimnasio.</p>
+  </div>
+</div>
+
+@if (cargando()) {
+  <div class="card empty">Cargando resumen…</div>
+} @else if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+} @else if (resumen(); as datos) {
+  <div class="grid grid-4">
+    <div class="kpi">
+      <span class="kpi-icon">◉</span>
+      <div class="kpi-label">Socios totales</div>
+      <div class="kpi-value">{{ datos.sociosTotal }}</div>
+      <div class="small muted">{{ datos.sociosActivos }} activos · {{ datos.sociosSinMembresia }} sin membresía</div>
+    </div>
+    <div class="kpi">
+      <span class="kpi-icon">▤</span>
+      <div class="kpi-label">Membresías activas</div>
+      <div class="kpi-value">{{ datos.membresiasActivas }}</div>
+      <div class="small muted">{{ datos.membresiasVencidas }} vencidas</div>
+    </div>
+    <div class="kpi">
+      <span class="kpi-icon">⇄</span>
+      <div class="kpi-label">Ingresos de hoy</div>
+      <div class="kpi-value">{{ datos.ingresosHoy }}</div>
+      <div class="small muted">{{ datos.ingresosRechazadosHoy }} rechazados</div>
+    </div>
+    <div class="kpi kpi-destacado">
+      <span class="kpi-icon">₿</span>
+      <div class="kpi-label">Recaudación del mes</div>
+      <div class="kpi-value">{{ formatoMoneda(datos.recaudacionMes, datos.moneda) }}</div>
+      <div class="small muted">{{ datos.pagosMes }} pagos registrados</div>
+    </div>
+  </div>
+
+  <div class="card accesos">
+    <div class="card-header">
+      <h2>Accesos rápidos</h2>
+    </div>
+    <div class="acciones-grid">
+      <a routerLink="/admin/socios" class="acceso">
+        <span class="acceso-icono">➕</span>
+        <div>
+          <strong>Nuevo socio</strong>
+          <span>Alta con DNI, nombre y teléfono</span>
+        </div>
+      </a>
+      <a routerLink="/admin/pagos" class="acceso">
+        <span class="acceso-icono">₿</span>
+        <div>
+          <strong>Registrar pago</strong>
+          <span>Genera la membresía automáticamente</span>
+        </div>
+      </a>
+      <a routerLink="/admin/checkins" class="acceso">
+        <span class="acceso-icono">⇄</span>
+        <div>
+          <strong>Control de ingresos</strong>
+          <span>Autorizá el ingreso por DNI</span>
+        </div>
+      </a>
+      <a routerLink="/admin/reportes" class="acceso">
+        <span class="acceso-icono">◫</span>
+        <div>
+          <strong>Reportes</strong>
+          <span>Recaudación por día y medio de pago</span>
+        </div>
+      </a>
+    </div>
+  </div>
+}
