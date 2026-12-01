@@ -41,6 +41,13 @@
         Mis rutinas
       </a>
       <a
+        routerLink="/portal/escanear"
+        routerLinkActive="activo"
+        (click)="menuAbierto.set(false)"
+      >
+        Escanear máquina
+      </a>
+      <a
         routerLink="/portal/cambiar-password"
         routerLinkActive="activo"
         (click)="menuAbierto.set(false)"

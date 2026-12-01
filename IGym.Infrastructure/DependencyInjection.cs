@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddMemoryCache();
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
+        services.Configure<GeminiSettings>(configuration.GetSection(GeminiSettings.SectionName));
 
         services.AddHttpContextAccessor();
         services.AddSingleton(TimeProvider.System);
@@ -38,6 +39,9 @@ public static class DependencyInjection
         services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<IProveedorFechaHora, ProveedorFechaHora>();
+
+        services.AddHttpClient();
+        services.AddScoped<IVisionService, GeminiVisionService>();
 
         return services;
     }

@@ -3,6 +3,7 @@ using IGym.Application.Routines.AgregarEjercicio;
 using IGym.Application.Routines.ActualizarEjercicio;
 using IGym.Application.Routines.CrearRutina;
 using IGym.Application.Routines.DTOs;
+using IGym.Application.Routines.EscanearMaquina;
 using IGym.Application.Routines.EliminarEjercicio;
 using IGym.Application.Routines.EliminarRutina;
 using IGym.Application.Routines.ListarRutinas;
@@ -107,7 +108,25 @@ public sealed class PortalRutinasController : PortalControllerBase
             new EliminarEjercicioCommand(id, ejercicioId),
             cancellationToken));
     }
+
+    /// <summary>
+    /// Escanea una máquina a partir de una imagen y devuelve el equipo identificado.
+    /// </summary>
+    [HttpPost("escanear")]
+    [ProducesResponseType(typeof(EscanearMaquinaDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Escanear(
+        [FromBody] EscanearMaquinaRequest request,
+        CancellationToken cancellationToken)
+    {
+        return Responder(await _sender.Send(
+            new EscanearMaquinaCommand(request.ImagenBase64),
+            cancellationToken));
+    }
 }
+
+public sealed record EscanearMaquinaRequest(string ImagenBase64);
 
 public sealed record CrearRutinaRequest(string Nombre);
 

@@ -6,6 +6,7 @@ import {
   ActualizarEjercicioRequest,
   AgregarEjercicioRequest,
   CrearRutinaRequest,
+  EscanearMaquinaResponse,
   Rutina,
   RutinaEjercicio,
 } from '../models/api.models';
@@ -48,5 +49,9 @@ export class MisRutinasService {
 
   eliminarEjercicio(rutinaId: number, ejercicioId: number): Observable<void> {
     return this.http.delete<void>(`${this.url}/${rutinaId}/ejercicios/${ejercicioId}`);
+  }
+
+  escanearMaquina(imagenBase64: string): Observable<EscanearMaquinaResponse> {
+    return this.http.post<EscanearMaquinaResponse>(`${this.url}/escanear`, { imagenBase64 });
   }
 }

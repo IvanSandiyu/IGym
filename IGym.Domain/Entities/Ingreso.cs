@@ -33,20 +33,20 @@ public class Ingreso : EntidadBase
 
     public static Ingreso CrearAutorizado(
         Socio socio,
-        Membresia membresia,
+        Membresia? membresia,
         DateTime fechaHoraUtc,
         int? registradoPorUsuarioId = null)
     {
-        if (socio is null || membresia is null)
+        if (socio is null)
         {
-            throw new DomainException("El socio y la membresía son obligatorios para autorizar un ingreso.");
+            throw new DomainException("El socio es obligatorio para autorizar un ingreso.");
         }
 
         return new Ingreso
         {
             SocioId = socio.Id,
             Socio = socio,
-            MembresiaId = membresia.Id,
+            MembresiaId = membresia?.Id,
             Membresia = membresia,
             DocumentoIngresado = socio.Documento,
             FechaHora = fechaHoraUtc,

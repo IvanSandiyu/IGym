@@ -14,6 +14,7 @@ Por ahora el alcance es:
 - Biblioteca de rutinas por grupo muscular con GIFs demostrativos, en la sección **Rutinas** del panel.
 - Portal de socios con login propio por DNI y contraseña. El primer pago habilita el acceso con el DNI como contraseña inicial y obliga a cambiarla en el primer ingreso.
 - Rutinas personales por socio: carpetas (por día u objetivo) con ejercicios del catálogo, búsqueda por músculo y registro de peso y repeticiones.
+- Escaneo de máquinas con la cámara del celular: la IA (Gemini) identifica el equipo y se muestran los ejercicios disponibles.
 - Reportes básicos de recaudación y estado general.
 
 El frontend está en `IGym.Front` (Angular 20): panel de administración, portal de socios y kiosco de ingreso, todos con JWT.
@@ -169,6 +170,7 @@ Los endpoints del panel aceptan los roles `Administrador` y `Recepcion`; los del
 | `POST` | `/api/portal/rutinas/{id}/ejercicios` | Agrega un ejercicio con peso y reps. |
 | `PUT` | `/api/portal/rutinas/{id}/ejercicios/{ejercicioId}` | Actualiza peso y reps. |
 | `DELETE` | `/api/portal/rutinas/{id}/ejercicios/{ejercicioId}` | Quita el ejercicio. |
+| `POST` | `/api/portal/rutinas/escanear` | Escanea una máquina (imagen base64) e identifica el equipo con IA (Gemini). |
 
 ### Socios
 
@@ -324,6 +326,20 @@ Content-Type: application/json
 ```
 
 Después del cambio, el socio accede a su perfil (`GET /api/portal/perfil`), donde ve su membresía actual, la próxima si pagó por anticipado y el acceso a las rutinas.
+
+### 6. Escaneo de máquinas con IA
+
+El socio puede abrir la cámara desde `/portal/escanear`, capturar una foto del equipo y la API identifica el tipo de equipo con **Google Gemini** (visión). Luego se muestran los ejercicios del catálogo que usan ese equipo, con la opción de agregarlos a una rutina.
+
+Configurar la clave en User Secrets o variable de entorno:
+
+```bash
+dotnet user-secrets set "Gemini:ApiKey" "<TU_API_KEY>" --project IGym.Api
+# o
+setx Gemini__ApiKey "<TU_API_KEY>"
+```
+
+El modelo se configura en `Gemini:Model` (el usuario puede elegir el que prefiera). Si ese modelo falla (por alta demanda o porque dejó de existir), el servicio reintenta automáticamente con el modelo de respaldo gratuito `gemini-3.5-flash-lite`. Sin clave configurada, el endpoint devuelve 500 con un mensaje claro.
 
 ## Reglas de negocio implementadas
 

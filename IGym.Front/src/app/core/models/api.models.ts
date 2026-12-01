@@ -222,3 +222,9 @@ export interface ActualizarEjercicioRequest {
   peso: number;
   repeticiones: number;
 }
+
+export interface EscanearMaquinaResponse {
+  equipo: string;
+  equipoNombre: string;
+  descripcion: string | null;
+}

@@ -74,6 +74,7 @@ Las animaciones se cargan desde jsDelivr; si un GIF no está disponible, la tarj
 | Portal del socio | `/portal` | Membresía, datos personales y accesos rápidos. |
 | Rutinas del socio | `/portal/rutinas` | El mismo catálogo de rutinas, dentro del portal. |
 | Mis rutinas | `/portal/mis-rutinas` | Carpetas por día con ejercicios, peso y repeticiones. |
+| Escanear máquina | `/portal/escanear` | Captura una foto del equipo y muestra los ejercicios disponibles. |
 | Cambio de contraseña | `/portal/cambiar-password` | Obligatorio en el primer ingreso. |
 
 ## Estructura

@@ -104,6 +104,24 @@ public sealed class RegistrarIngresoCommandHandler
                     null));
             }
 
+            // Los profesores ingresan libremente, sin membresía ni restricción de 12 horas.
+            if (socio.EsProfesor)
+            {
+                var ingresoProfesor = Ingreso.CrearAutorizado(socio, null, ahoraUtc, usuarioId);
+                _db.Ingresos.Add(ingresoProfesor);
+                await _db.SaveChangesAsync(cancellationToken);
+                await transaccion.CommitAsync(cancellationToken);
+
+                return Resultado<RegistrarIngresoResultadoDto>.Ok(new RegistrarIngresoResultadoDto(
+                    ingresoProfesor.Id,
+                    true,
+                    "Ingreso autorizado (profesor).",
+                    socio.MapearDto(hoy),
+                    null,
+                    null,
+                    null));
+            }
+
             var ultimoIngreso = await _db.Ingresos
                 .Where(i => i.SocioId == socio.Id && i.Autorizado)
                 .OrderByDescending(i => i.FechaHora)
