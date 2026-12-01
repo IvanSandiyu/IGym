@@ -1,0 +1,135 @@
+.portal-login-page {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  min-height: 100vh;
+}
+
+.portal-brand {
+  background: linear-gradient(150deg, #052e2b 0%, #064e3b 55%, #065f46 100%);
+  color: #fff;
+  padding: 64px clamp(32px, 7vw, 96px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+}
+
+.logo {
+  font-size: 34px;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+}
+
+.logo span {
+  color: #6ee7b7;
+}
+
+.portal-brand h1 {
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.1;
+  max-width: 520px;
+}
+
+.portal-brand p {
+  color: #a7f3d0;
+  max-width: 460px;
+  font-size: 16px;
+}
+
+.features {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  color: #d1fae5;
+}
+
+.features div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.features span {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(110, 231, 183, 0.18);
+  color: #6ee7b7;
+  font-size: 12px;
+}
+
+.portal-panel {
+  display: grid;
+  place-items: center;
+  padding: 32px;
+}
+
+.portal-card {
+  width: min(420px, 100%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.1);
+  padding: 36px;
+  display: grid;
+  gap: 18px;
+}
+
+.eyebrow {
+  color: var(--success);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.subtitle {
+  color: var(--muted);
+  margin-top: -12px;
+}
+
+.login-btn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 4px;
+}
+
+.hint {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hint a {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.enlace-admin {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+@media (max-width: 860px) {
+  .portal-login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .portal-brand {
+    padding: 36px 28px;
+    gap: 12px;
+  }
+
+  .portal-brand h1 {
+    font-size: 30px;
+  }
+
+  .features {
+    display: none;
+  }
+
+  .portal-panel {
+    padding: 24px 16px 40px;
+  }
+}

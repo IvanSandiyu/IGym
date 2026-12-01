@@ -11,15 +11,23 @@
     <nav class="nav">
       <span class="nav-title">GESTIÓN</span>
       @for (item of navegacion; track item.ruta) {
-        <a
-          [routerLink]="item.ruta"
-          routerLinkActive="activo"
-          [routerLinkActiveOptions]="{ exact: item.exacto }"
-          (click)="menuAbierto.set(false)"
-        >
-          <span class="icono">{{ item.icono }}</span>
-          {{ item.etiqueta }}
-        </a>
+        @if (item.ventanaNueva) {
+          <button type="button" class="nav-enlace" (click)="abrirKiosco()">
+            <span class="icono">{{ item.icono }}</span>
+            <span>{{ item.etiqueta }}</span>
+            <span class="nav-externo" aria-hidden="true">↗</span>
+          </button>
+        } @else {
+          <a
+            [routerLink]="item.ruta"
+            routerLinkActive="activo"
+            [routerLinkActiveOptions]="{ exact: item.exacto }"
+            (click)="menuAbierto.set(false)"
+          >
+            <span class="icono">{{ item.icono }}</span>
+            {{ item.etiqueta }}
+          </a>
+        }
       }
     </nav>
 

@@ -1,3 +1,10 @@
+.header-acciones {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
 .kpi-destacado {
   border-color: #c7d2fe;
   background: linear-gradient(150deg, #ffffff 40%, #eef2ff 100%);

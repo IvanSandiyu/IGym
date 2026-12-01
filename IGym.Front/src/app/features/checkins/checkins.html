@@ -3,7 +3,28 @@
     <h1>Control de ingresos</h1>
     <p>Autorizá el acceso al gimnasio ingresando el DNI del socio.</p>
   </div>
+  <button class="btn btn-secondary" type="button" (click)="abrirKiosco()">
+    Abrir kiosco en ventana nueva ↗
+  </button>
 </div>
+
+@if (ultimoEvento(); as evento) {
+  <div
+    class="live-toast"
+    [class.live-toast-ok]="evento.autorizado"
+    [class.live-toast-error]="!evento.autorizado"
+  >
+    <span class="live-toast-icono">{{ evento.autorizado ? '✓' : '×' }}</span>
+    <div class="live-toast-texto">
+      <strong>{{ evento.autorizado ? 'Ingreso autorizado' : 'Ingreso rechazado' }}</strong>
+      <span>
+        {{ evento.socio || 'DNI ' + evento.documentoIngresado }} ·
+        {{ formatoFechaHora(evento.fechaHoraUtc) }}
+      </span>
+    </div>
+    <button type="button" (click)="cerrarEvento()" aria-label="Cerrar aviso">×</button>
+  </div>
+}
 
 @if (error()) {
   <div class="alert alert-error">{{ error() }}</div>
@@ -63,7 +84,17 @@
 <div class="card historial">
   <div class="card-header">
     <h2>Historial de ingresos</h2>
-    <span class="muted small">{{ total() }} registro(s)</span>
+    <div class="historial-estado">
+      <span
+        class="live"
+        [class.live-on]="estadoConexion() === 'conectado'"
+        [class.live-wait]="estadoConexion() === 'conectando' || estadoConexion() === 'reconectando'"
+      >
+        <span class="live-dot"></span>
+        {{ textoConexion() }}
+      </span>
+      <span class="muted small">{{ total() }} registro(s)</span>
+    </div>
   </div>
 
   <form class="toolbar" (ngSubmit)="aplicarFiltros()">

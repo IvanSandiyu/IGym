@@ -15,15 +15,18 @@ public sealed class RegistrarPagoCommandHandler : IRequestHandler<RegistrarPagoC
     private readonly IApplicationDbContext _db;
     private readonly IProveedorFechaHora _fechaHora;
     private readonly ICurrentUserService _usuarioActual;
+    private readonly IPasswordHasher _passwordHasher;
 
     public RegistrarPagoCommandHandler(
         IApplicationDbContext db,
         IProveedorFechaHora fechaHora,
-        ICurrentUserService usuarioActual)
+        ICurrentUserService usuarioActual,
+        IPasswordHasher passwordHasher)
     {
         _db = db;
         _fechaHora = fechaHora;
         _usuarioActual = usuarioActual;
+        _passwordHasher = passwordHasher;
     }
 
     public async Task<Resultado<PagoDto>> Handle(RegistrarPagoCommand request, CancellationToken cancellationToken)
@@ -73,6 +76,28 @@ public sealed class RegistrarPagoCommandHandler : IRequestHandler<RegistrarPagoC
 
         var vigencia = RangoFechas.DesdeDias(inicio, plan.DuracionDias);
         var membresia = Membresia.Crear(socio, plan, vigencia, Dinero.Crear(plan.Precio.Monto, plan.Precio.Moneda));
+
+        // El primer pago habilita el acceso al portal. La contraseña inicial es
+        // el DNI y se obliga al socio a cambiarla en su primer ingreso.
+        var usuarioPortal = await _db.Usuarios
+            .FirstOrDefaultAsync(u => u.SocioId == socio.Id, cancellationToken);
+
+        if (usuarioPortal is null)
+        {
+            var nombreUsuario = Usuario.NombreUsuarioSocio(socio.Documento);
+            var nombreOcupado = await _db.Usuarios
+                .AnyAsync(u => u.NombreUsuario == nombreUsuario, cancellationToken);
+
+            if (nombreOcupado)
+            {
+                return Resultado<PagoDto>.Falla(
+                    "No se pudo habilitar el acceso al portal del socio. Contacte al administrador.",
+                    409);
+            }
+
+            usuarioPortal = Usuario.CrearParaSocio(socio, _passwordHasher.Hashear(socio.Documento));
+            _db.Usuarios.Add(usuarioPortal);
+        }
 
         var pago = Pago.Crear(
             socio,

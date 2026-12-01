@@ -399,6 +399,32 @@ tbody tr:hover {
   font-size: 13px;
 }
 
+/* Indicador de conexión en tiempo real (SignalR). */
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.live-on .live-dot {
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+}
+
+.live-wait .live-dot {
+  background: #f59e0b;
+}
+
 @media (max-width: 640px) {
   .card {
     padding: 16px;

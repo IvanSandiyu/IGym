@@ -1,0 +1,72 @@
+<div class="portal-login-page">
+  <section class="portal-brand">
+    <div class="logo">IG<span>ym</span></div>
+    <h1>Tu entrenamiento, en tus manos.</h1>
+    <p>
+      Consultá el estado de tu membresía y mirá cómo se hace cada ejercicio
+      desde el portal de socios.
+    </p>
+    <div class="features">
+      <div><span>✓</span> Estado de tu membresía al día</div>
+      <div><span>✓</span> Rutinas con GIFs por grupo muscular</div>
+      <div><span>✓</span> Cambio de contraseña seguro</div>
+    </div>
+  </section>
+
+  <section class="portal-panel">
+    <form class="portal-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="eyebrow">PORTAL DE SOCIOS</div>
+      <h2>Iniciar sesión</h2>
+      <p class="subtitle">Ingresá con tu DNI y tu contraseña.</p>
+
+      @if (error()) {
+        <div class="alert alert-error">{{ error() }}</div>
+      }
+
+      <div class="field">
+        <label for="documento">DNI</label>
+        <input
+          id="documento"
+          type="text"
+          inputmode="numeric"
+          formControlName="documento"
+          autocomplete="username"
+          placeholder="30123456"
+          maxlength="8"
+          [class.input-error]="form.controls.documento.invalid && form.controls.documento.touched"
+        />
+        @if (form.controls.documento.invalid && form.controls.documento.touched) {
+          <span class="error-text">Ingresá tu DNI sin puntos (7 u 8 dígitos).</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Contraseña</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          autocomplete="current-password"
+          placeholder="••••••••"
+          [class.input-error]="form.controls.password.invalid && form.controls.password.touched"
+        />
+        @if (form.controls.password.invalid && form.controls.password.touched) {
+          <span class="error-text">Ingresá tu contraseña.</span>
+        }
+      </div>
+
+      <button class="btn btn-primary login-btn" type="submit" [disabled]="cargando()">
+        {{ cargando() ? 'Ingresando…' : 'Ingresar al portal' }}
+      </button>
+
+      <p class="hint">
+        Tu contraseña inicial es tu DNI. Si es tu primer ingreso, te vamos a pedir
+        que la cambies.
+      </p>
+
+      <p class="hint enlace-admin">
+        ¿Sos administrador? <a routerLink="/login">Ingresá al panel</a>
+      </p>
+    </form>
+  </section>
+</div>

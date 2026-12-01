@@ -2,6 +2,7 @@ using IGym.Application.Auth.DTOs;
 using IGym.Application.Common.Interfaces;
 using IGym.Application.Common.Models;
 using IGym.Domain.Entities;
+using IGym.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -33,7 +34,11 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Resultad
         var usuario = await _db.Usuarios
             .FirstOrDefaultAsync(u => u.NombreUsuario == nombreUsuario, cancellationToken);
 
-        if (usuario is null || !usuario.Activo || !_passwordHasher.Verificar(request.Password, usuario.PasswordHash))
+        // Los socios usan el portal y no deben poder iniciar sesión en el panel.
+        if (usuario is null ||
+            !usuario.Activo ||
+            usuario.Rol == RolUsuario.Socio ||
+            !_passwordHasher.Verificar(request.Password, usuario.PasswordHash))
         {
             return Resultado<LoginResponse>.Falla("Usuario o contraseña incorrectos.", 401);
         }
@@ -46,7 +51,12 @@ public sealed class LoginCommandHandler : IRequestHandler<LoginCommand, Resultad
         var respuesta = new LoginResponse(
             token,
             expiraUtc,
-            new UsuarioDto(usuario.Id, usuario.NombreUsuario, usuario.NombreCompleto, usuario.Rol.ToString()));
+            new UsuarioDto(
+                usuario.Id,
+                usuario.NombreUsuario,
+                usuario.NombreCompleto,
+                usuario.Rol.ToString(),
+                usuario.DebeCambiarPassword));
 
         return Resultado<LoginResponse>.Ok(respuesta);
     }

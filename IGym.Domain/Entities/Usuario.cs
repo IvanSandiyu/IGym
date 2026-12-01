@@ -5,7 +5,8 @@ using IGym.Domain.Exceptions;
 namespace IGym.Domain.Entities;
 
 /// <summary>
-/// Usuario que opera el sistema (administración o recepción).
+/// Usuario que opera el sistema (administración o recepción) o accede al
+/// portal de socios.
 /// </summary>
 public class Usuario : EntidadBase
 {
@@ -24,6 +25,18 @@ public class Usuario : EntidadBase
     public bool Activo { get; private set; } = true;
 
     public DateTime? UltimoAccesoUtc { get; private set; }
+
+    /// <summary>
+    /// Socio vinculado cuando el usuario pertenece al portal de socios.
+    /// </summary>
+    public int? SocioId { get; private set; }
+
+    public Socio? Socio { get; private set; }
+
+    /// <summary>
+    /// Fuerza el cambio de contraseña en el primer acceso al portal.
+    /// </summary>
+    public bool DebeCambiarPassword { get; private set; }
 
     public static Usuario Crear(
         string nombreUsuario,
@@ -53,6 +66,30 @@ public class Usuario : EntidadBase
         return usuario;
     }
 
+    /// <summary>
+    /// Crea el acceso al portal para un socio. La contraseña inicial la define
+    /// quien llama al método (el DNI del socio) y se obliga a cambiarla.
+    /// </summary>
+    public static Usuario CrearParaSocio(Socio socio, string passwordHash)
+    {
+        if (socio is null)
+        {
+            throw new DomainException("El socio es obligatorio.");
+        }
+
+        var usuario = Crear(
+            NombreUsuarioSocio(socio.Documento),
+            socio.NombreCompleto,
+            passwordHash,
+            RolUsuario.Socio);
+
+        usuario.SocioId = socio.Id;
+        usuario.Socio = socio;
+        usuario.DebeCambiarPassword = true;
+
+        return usuario;
+    }
+
     public void RegistrarAcceso(DateTime fechaUtc) => UltimoAccesoUtc = fechaUtc;
 
     public void CambiarPassword(string passwordHash)
@@ -63,7 +100,15 @@ public class Usuario : EntidadBase
         }
 
         PasswordHash = passwordHash;
+        DebeCambiarPassword = false;
     }
+
+    /// <summary>
+    /// Nombre interno del usuario del portal. El socio inicia sesión con su DNI,
+    /// no con este valor.
+    /// </summary>
+    public static string NombreUsuarioSocio(string documento) =>
+        $"socio-{(documento ?? string.Empty).Trim()}";
 
     public void CambiarEstado(bool activo) => Activo = activo;
 

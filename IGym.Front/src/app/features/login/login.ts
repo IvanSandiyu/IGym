@@ -1,11 +1,11 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -13,6 +13,7 @@ export class Login {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
@@ -32,7 +33,7 @@ export class Login {
     this.error.set(null);
 
     this.auth.login(this.form.getRawValue()).subscribe({
-      next: () => void this.router.navigate(['/admin']),
+      next: () => void this.router.navigateByUrl(this.destinoPostLogin()),
       error: (err) => {
         this.error.set(
           err?.error?.title ?? 'No se pudo iniciar sesión. Verificá el servidor e intentá nuevamente.',
@@ -40,5 +41,16 @@ export class Login {
         this.cargando.set(false);
       },
     });
+  }
+
+  private destinoPostLogin(): string {
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+
+    // Solo rutas internas: evita redirecciones a otro dominio.
+    if (returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//')) {
+      return returnUrl;
+    }
+
+    return '/admin';
   }
 }

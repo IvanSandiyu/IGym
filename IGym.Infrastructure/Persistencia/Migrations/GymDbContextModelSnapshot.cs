@@ -244,6 +244,11 @@ namespace IGym.Infrastructure.Persistencia.Migrations
                     b.Property<bool>("Activo")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("DebeCambiarPassword")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
+
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("datetime2");
 
@@ -252,8 +257,8 @@ namespace IGym.Infrastructure.Persistencia.Migrations
 
                     b.Property<string>("NombreCompleto")
                         .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("NombreUsuario")
                         .IsRequired()
@@ -270,6 +275,9 @@ namespace IGym.Infrastructure.Persistencia.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<int?>("SocioId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("UltimoAccesoUtc")
                         .HasColumnType("datetime2");
 
@@ -277,6 +285,10 @@ namespace IGym.Infrastructure.Persistencia.Migrations
 
                     b.HasIndex("NombreUsuario")
                         .IsUnique();
+
+                    b.HasIndex("SocioId")
+                        .IsUnique()
+                        .HasFilter("[SocioId] IS NOT NULL");
 
                     b.ToTable("Usuarios", (string)null);
                 });
@@ -466,6 +478,16 @@ namespace IGym.Infrastructure.Persistencia.Migrations
                         });
 
                     b.Navigation("Email");
+                });
+
+            modelBuilder.Entity("IGym.Domain.Entities.Usuario", b =>
+                {
+                    b.HasOne("IGym.Domain.Entities.Socio", "Socio")
+                        .WithOne()
+                        .HasForeignKey("IGym.Domain.Entities.Usuario", "SocioId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Socio");
                 });
 
             modelBuilder.Entity("IGym.Domain.Entities.Socio", b =>

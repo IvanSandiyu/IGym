@@ -9,10 +9,13 @@ Por ahora el alcance es:
 - Registro de pagos con generación automática de la membresía.
 - Una única cuota mensual de **$40.000** por **30 días**.
 - Control de ingreso al gimnasio mediante DNI, con un límite de **un ingreso autorizado cada 12 horas**.
-- Pantalla de ingreso tipo kiosco en `/ingreso` (teclado numérico y cartel de bienvenida), accesible solo con sesión iniciada.
+- Pantalla de ingreso tipo kiosco en `/ingreso` (teclado numérico y cartel de bienvenida), accesible solo con sesión iniciada y pensada para abrirse en una ventana aparte.
+- Actualización en tiempo real del panel con **SignalR** cuando alguien registra un ingreso desde el kiosco.
+- Biblioteca de rutinas por grupo muscular con GIFs demostrativos, en la sección **Rutinas** del panel.
+- Portal de socios con login propio por DNI y contraseña. El primer pago habilita el acceso con el DNI como contraseña inicial y obliga a cambiarla en el primer ingreso.
 - Reportes básicos de recaudación y estado general.
 
-El frontend de administración está en `IGym.Front` (Angular 20): login con JWT y panel con las funciones listadas arriba.
+El frontend está en `IGym.Front` (Angular 20): panel de administración, portal de socios y kiosco de ingreso, todos con JWT.
 
 ---
 
@@ -84,7 +87,13 @@ npm install
 npm start
 ```
 
-Panel: `http://localhost:4200`. El login exitoso redirige a `/admin`. Desde el menú se abre la pantalla de ingreso en `/ingreso`: un kiosco con teclado numérico que muestra el DNI y, al autorizar, un cartel de bienvenida con los datos del socio durante 3 segundos. Esa ruta también requiere sesión iniciada. La API habilita CORS para ese origen; si cambiás el puerto, actualizá la política `AngularDev` en `IGym.Api/Program.cs` y `apiUrl` en `IGym.Front/src/environments/environment.ts`.
+Panel: `http://localhost:4200`. El login exitoso redirige a `/admin` o a la ruta que se intentó abrir. Desde el menú, **Pantalla de ingreso** abre `/ingreso` en una ventana aparte para poder usar el panel al mismo tiempo: es un kiosco con teclado numérico que muestra el DNI y, al autorizar, un cartel de bienvenida con los datos del socio durante 3 segundos. Esa ruta también requiere sesión iniciada; si la ventana nueva no hereda la sesión, redirige al login y vuelve a `/ingreso` después de autenticarse. El panel se conecta a `http://localhost:5143/hubs/ingresos` por SignalR y refresca el resumen y el historial en cuanto se registra un ingreso en el kiosco. La API habilita CORS para ese origen; si cambiás el puerto, actualizá la política `AngularDev` en `IGym.Api/Program.cs`, `apiUrl` y `hubUrl` en `IGym.Front/src/environments/environment.ts`.
+
+El **portal de socios** está en `http://localhost:4200/portal` y se ingresa desde `/portal/login` con **DNI y contraseña**. El primer pago registrado por el administrador crea el acceso con el DNI como contraseña inicial; en el primer ingreso el portal obliga a cambiarla. Una vez adentro, el socio ve el estado de su membresía, sus datos y las rutinas con GIFs.
+
+La sección **Rutinas** (`/admin/rutinas`) es un catálogo estático: se elige un grupo muscular (pecho, espalda, hombros, brazos, piernas, core o cardio) y se listan los ejercicios con un GIF demostrativo, búsqueda y filtros por equipamiento y músculo. El catálogo vive en `IGym.Front/public/rutinas/ejercicios.json` y se regenera con `node scripts/generar-rutinas.mjs` desde `IGym.Front`. Las animaciones se sirven desde jsDelivr, así que esa vista necesita conexión a internet; si un GIF no carga, la tarjeta muestra un aviso en su lugar.
+
+> Las demostraciones provienen de [ExerciseGymGifsDB](https://github.com/JahelCuadrado/ExerciseGymGifsDB). Los GIFs pertenecen a sus autores; revisá sus condiciones antes de redistribuir el contenido.
 
 Detalles y estructura del front: `IGym.Front/README.md`.
 
@@ -105,6 +114,7 @@ IGym.Application/
   Memberships/     Planes y membresías
   Payments/        Registro y consulta de pagos
   Checkins/        Registro y consulta de ingresos
+  Portal/          Login, perfil y cambio de contraseña del socio
   Reports/         Resumen general y recaudación
 
 IGym.Infrastructure/
@@ -115,24 +125,36 @@ IGym.Infrastructure/
 
 IGym.Api/
   Controllers/     Endpoints REST
+  Hubs/            Hub de SignalR para notificaciones en tiempo real
+  Realtime/        DTOs de los eventos en tiempo real
   Middleware/      Manejo global de errores (ProblemDetails)
   Program.cs
 ```
 
 ## Endpoints
 
-Todos los endpoints salvo `POST /api/auth/login` y `GET /health` requieren el header:
+Todos los endpoints salvo `POST /api/auth/login`, `POST /api/portal/auth/login` y `GET /health` requieren el header:
 
 ```http
 Authorization: Bearer {token}
 ```
 
+Los endpoints del panel aceptan los roles `Administrador` y `Recepcion`; los del portal, solo `Socio`. El hub de SignalR también está limitado a los roles del panel.
+
 ### Autenticación
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| `POST` | `/api/auth/login` | Login. Devuelve `token`, `expiraUtc` y datos del usuario. |
+| `POST` | `/api/auth/login` | Login del panel. Devuelve `token`, `expiraUtc` y datos del usuario. |
 | `GET` | `/api/auth/me` | Datos del usuario autenticado. |
+
+### Portal de socios
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `POST` | `/api/portal/auth/login` | Login del socio con DNI y contraseña. |
+| `POST` | `/api/portal/auth/cambiar-password` | Cambia la contraseña del socio autenticado. |
+| `GET` | `/api/portal/perfil` | Datos del socio y estado de su membresía. |
 
 ### Socios
 
@@ -174,6 +196,14 @@ Authorization: Bearer {token}
 | --- | --- | --- |
 | `GET` | `/api/reportes/resumen` | Socios, membresías, ingresos del día y recaudación del mes. |
 | `GET` | `/api/reportes/recaudacion?desde=&hasta=` | Recaudación por día y medio de pago (por defecto, mes actual). |
+
+### Tiempo real (SignalR)
+
+| Transporte | Ruta | Descripción |
+| --- | --- | --- |
+| WebSocket / SSE / Long Polling | `/hubs/ingresos` | Hub autenticado que emite `ingresoRegistrado` cada vez que se procesa un check-in. |
+
+El hub requiere JWT. El cliente Angular lo envía al conectar y escucha el evento `ingresoRegistrado`, que incluye `ingresoId`, `autorizado`, `documentoIngresado`, `socioId`, `socio`, `fechaHoraUtc` y `mensaje`. Si la conexión se corta, el cliente reintenta automáticamente.
 
 ---
 
@@ -250,6 +280,37 @@ La respuesta siempre es `200 OK` con el resultado del control:
 
 Si no puede ingresar, `autorizado` es `false` y `mensaje` indica el motivo (`No existe un socio con ese DNI.`, `El socio está inactivo.`, `La membresía del socio está vencida.`, `Ya registró un ingreso en las últimas 12 horas.`, etc.). Todos los intentos quedan registrados, pero solo los autorizados cuentan para el intervalo de 12 horas.
 
+Cada check-in, autorizado o rechazado, se publica además por SignalR en el evento `ingresoRegistrado`. El panel usa ese evento para refrescar el resumen y el historial sin que el administrador tenga que recargar la página.
+
+### 5. Primer ingreso del socio al portal
+
+Después del primer pago, el socio ya puede entrar a `/portal/login` con su DNI y la misma contraseña inicial (el DNI):
+
+```http
+POST /api/portal/auth/login
+Content-Type: application/json
+
+{
+  "documento": "30111222",
+  "password": "30111222"
+}
+```
+
+La respuesta incluye `usuario.debeCambiarPassword: true`. El front lo redirige a `/portal/cambiar-password`, donde debe elegir una contraseña de al menos 8 caracteres, distinta del DNI y de la actual:
+
+```http
+POST /api/portal/auth/cambiar-password
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "passwordActual": "30111222",
+  "passwordNueva": "<NUEVA_CONTRASEÑA>"
+}
+```
+
+Después del cambio, el socio accede a su perfil (`GET /api/portal/perfil`), donde ve su membresía actual, la próxima si pagó por anticipado y el acceso a las rutinas.
+
 ## Reglas de negocio implementadas
 
 - DNI obligatorio, único, de 7 u 8 dígitos.
@@ -262,6 +323,11 @@ Si no puede ingresar, `autorizado` es `false` y `mensaje` indica el motivo (`No 
 - El ingreso se autoriza solo si el socio está activo y tiene una membresía vigente **hoy**.
 - Se permite un solo ingreso autorizado cada 12 horas por socio; el resto se rechaza con el motivo `IngresoReciente`.
 - Los ingresos rechazados también se registran, con su motivo, pero no reinician el intervalo.
+- El panel se actualiza en tiempo real por SignalR y reintenta la conexión si se cae.
+- El cierre de sesión del panel se sincroniza con la ventana del kiosco del mismo navegador.
+- El primer pago de un socio crea su usuario del portal con el DNI como contraseña inicial y `DebeCambiarPassword = true`.
+- El portal obliga a cambiar la contraseña en el primer ingreso; la nueva debe tener al menos 8 caracteres y no puede ser el DNI.
+- El login del panel rechaza a los usuarios con rol `Socio`, y el portal rechaza a los roles administrativos.
 - Las fechas se guardan en UTC y los cálculos de "hoy" usan la zona horaria configurada.
 
 ## Migraciones
@@ -277,12 +343,11 @@ dotnet ef migrations add NombreMigracion \
 dotnet ef database update --project IGym.Infrastructure --startup-project IGym.Api
 ```
 
-La API también aplica las migraciones pendientes al iniciar.
+La API también aplica las migraciones pendientes al iniciar. La migración `AccesoPortalSocio` agrega a `Usuarios` el vínculo con el socio (`SocioId`), el flag `DebeCambiarPassword` y el índice único del vínculo. Al arrancar, el seeder crea el acceso al portal de los socios que ya tenían pagos registrados, usando su DNI como contraseña inicial.
 
 ## Próximos pasos sugeridos
 
-- Roles y permisos diferenciados (Administrador / Recepción) en los endpoints.
-- Gestión de usuarios del sistema y cambio de contraseña.
+- Gestión de usuarios administrativos y reseteo de contraseñas desde el panel.
 - Vencimiento automático de membresías mediante un job en segundo plano.
-- Apto médico, reservas de clases y rutinas (las carpetas ya están preparadas).
+- Apto médico y reservas de clases (las carpetas ya están preparadas).
 - Integración con una pasarela de pago y envío de recibos por email.

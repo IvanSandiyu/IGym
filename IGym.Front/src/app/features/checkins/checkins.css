@@ -69,6 +69,73 @@
   margin-top: 18px;
 }
 
+.historial-estado {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.live-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.live-toast-ok {
+  border-left-color: #16a34a;
+  background: var(--success-soft);
+}
+
+.live-toast-error {
+  border-left-color: #dc2626;
+  background: var(--danger-soft);
+}
+
+.live-toast-icono {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  font-weight: 800;
+}
+
+.live-toast-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.live-toast-texto strong {
+  font-size: 13px;
+}
+
+.live-toast-texto span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.live-toast > button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
 @media (max-width: 760px) {
   .checkin-grid {
     grid-template-columns: 1fr;

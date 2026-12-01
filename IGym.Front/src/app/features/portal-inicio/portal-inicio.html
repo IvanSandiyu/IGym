@@ -1,0 +1,121 @@
+<div class="page-header">
+  <div>
+    <h1>Hola, {{ perfil()?.nombre || 'socio' }}</h1>
+    <p>Este es el resumen de tu cuenta en IGym.</p>
+  </div>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+@if (cargando()) {
+  <div class="card empty">Cargando tu información…</div>
+} @else if (perfil(); as socio) {
+  <div class="portal-grid">
+    <section class="card membresia-card">
+      <div class="card-header">
+        <div>
+          <h2>Mi membresía</h2>
+          <p class="muted small">Estado actual de tu acceso al gimnasio.</p>
+        </div>
+        @if (socio.membresiaActual; as actual) {
+          <span class="badge" [class]="badgeMembresia(actual.estado)">{{ actual.estado }}</span>
+        } @else {
+          <span class="badge badge-neutral">Sin membresía</span>
+        }
+      </div>
+
+      @if (socio.membresiaActual; as actual) {
+        <div class="membresia-plan">{{ actual.plan }}</div>
+
+        <div class="membresia-datos">
+          <div>
+            <span>Desde</span>
+            <strong>{{ formatoFecha(actual.inicio) }}</strong>
+          </div>
+          <div>
+            <span>Hasta</span>
+            <strong>{{ formatoFecha(actual.fin) }}</strong>
+          </div>
+          <div>
+            <span>Precio</span>
+            <strong>{{ formatoMoneda(actual.precio, actual.moneda) }}</strong>
+          </div>
+        </div>
+
+        @if (actual.estado === 'Activa') {
+          <div class="alert alert-success">
+            Tu membresía está activa. Podés ingresar al gimnasio dentro del horario de atención.
+          </div>
+        } @else if (actual.estado === 'Vencida') {
+          <div class="alert alert-error">
+            Tu membresía está vencida. Acercate a recepción para renovarla y volver a entrenar.
+          </div>
+        }
+      } @else {
+        <div class="alert alert-info">
+          Todavía no tenés una membresía registrada. Acercate a recepción para dar de alta tu cuota.
+        </div>
+      }
+
+      @if (socio.membresiaProgramada; as programada) {
+        <div class="programada">
+          <div>
+            <span class="badge badge-warning">Programada</span>
+            <strong>{{ programada.plan }}</strong>
+          </div>
+          <p class="muted small">
+            Empieza el {{ formatoFecha(programada.inicio) }} y termina el
+            {{ formatoFecha(programada.fin) }}.
+          </p>
+        </div>
+      }
+    </section>
+
+    <aside class="card datos-card">
+      <div class="card-header">
+        <h2>Mis datos</h2>
+      </div>
+      <dl>
+        <div>
+          <dt>DNI</dt>
+          <dd>{{ socio.documento }}</dd>
+        </div>
+        <div>
+          <dt>Teléfono</dt>
+          <dd>{{ socio.telefono }}</dd>
+        </div>
+        <div>
+          <dt>Socio desde</dt>
+          <dd>{{ formatoFecha(socio.fechaAlta) }}</dd>
+        </div>
+        <div>
+          <dt>Estado</dt>
+          <dd>
+            <span class="badge" [class]="socio.activo ? 'badge-success' : 'badge-danger'">
+              {{ socio.activo ? 'Activo' : 'Inactivo' }}
+            </span>
+          </dd>
+        </div>
+      </dl>
+    </aside>
+  </div>
+
+  <div class="accesos">
+    <a class="acceso" routerLink="/portal/rutinas">
+      <span class="acceso-icono">☰</span>
+      <div>
+        <strong>Rutinas</strong>
+        <span>Ejercicios por grupo muscular con GIFs demostrativos</span>
+      </div>
+    </a>
+    <a class="acceso" routerLink="/portal/cambiar-password">
+      <span class="acceso-icono">✱</span>
+      <div>
+        <strong>Cambiar contraseña</strong>
+        <span>Reemplazá tu contraseña por una que solo vos conozcas</span>
+      </div>
+    </a>
+  </div>
+}

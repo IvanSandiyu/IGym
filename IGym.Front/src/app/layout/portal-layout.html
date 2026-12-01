@@ -1,0 +1,61 @@
+<div class="portal-shell">
+  <header class="portal-topbar">
+    <a class="portal-marca" routerLink="/portal" (click)="menuAbierto.set(false)">
+      <span class="marca-icono">IG</span>
+      <span class="marca-texto">
+        <strong>IGym</strong>
+        <small>Portal de socios</small>
+      </span>
+    </a>
+
+    <button
+      class="menu-btn"
+      type="button"
+      (click)="menuAbierto.set(!menuAbierto())"
+      aria-label="Abrir menú"
+    >
+      ☰
+    </button>
+
+    <nav class="portal-nav" [class.abierto]="menuAbierto()">
+      <a
+        routerLink="/portal"
+        routerLinkActive="activo"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="menuAbierto.set(false)"
+      >
+        Mi cuenta
+      </a>
+      <a
+        routerLink="/portal/rutinas"
+        routerLinkActive="activo"
+        (click)="menuAbierto.set(false)"
+      >
+        Rutinas
+      </a>
+      <a
+        routerLink="/portal/cambiar-password"
+        routerLinkActive="activo"
+        (click)="menuAbierto.set(false)"
+      >
+        Cambiar contraseña
+      </a>
+    </nav>
+
+    <div class="portal-usuario">
+      <span class="avatar">{{ (auth.usuario()?.nombreCompleto || 'S').charAt(0) }}</span>
+      <span class="nombre">{{ auth.usuario()?.nombreCompleto }}</span>
+      <button class="btn btn-secondary btn-small" type="button" (click)="cerrarSesion()">
+        Salir
+      </button>
+    </div>
+  </header>
+
+  @if (menuAbierto()) {
+    <div class="backdrop" (click)="menuAbierto.set(false)"></div>
+  }
+
+  <main class="portal-content">
+    <router-outlet />
+  </main>
+</div>

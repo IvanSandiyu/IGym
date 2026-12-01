@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace IGym.Api.Controllers;
 
 [ApiController]
-[Authorize]
+[Authorize(Roles = "Administrador,Recepcion")]
 [Produces("application/json")]
 public abstract class ApiControllerBase : ControllerBase
 {

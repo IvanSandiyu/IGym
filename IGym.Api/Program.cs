@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
+using IGym.Api.Hubs;
 using IGym.Api.Middleware;
 using IGym.Application;
 using IGym.Infrastructure;
@@ -17,6 +18,9 @@ builder.Services
     .AddControllers()
     .AddJsonOptions(options =>
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// Canal en tiempo real para que el panel reciba los ingresos del kiosco al instante.
+builder.Services.AddSignalR();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -87,6 +91,20 @@ builder.Services
 
         options.Events = new JwtBearerEvents
         {
+            OnMessageReceived = contexto =>
+            {
+                // El navegador no puede enviar el header Authorization al abrir un
+                // WebSocket, así que SignalR manda el token como ?access_token=...
+                var token = contexto.Request.Query["access_token"].ToString();
+
+                if (!string.IsNullOrWhiteSpace(token) &&
+                    contexto.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                {
+                    contexto.Token = token;
+                }
+
+                return Task.CompletedTask;
+            },
             OnChallenge = async contexto =>
             {
                 contexto.HandleResponse();
@@ -136,6 +154,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<IngresosHub>("/hubs/ingresos");
 
 app.MapGet("/health", () => Results.Ok(new
 {

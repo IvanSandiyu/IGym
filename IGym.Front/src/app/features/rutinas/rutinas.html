@@ -1,0 +1,155 @@
+<div class="page-header">
+  <div>
+    <h1>Rutinas</h1>
+    <p>Elegí un grupo muscular y mirá cómo se hace cada ejercicio.</p>
+  </div>
+  @if (grupoActual()) {
+    <button class="btn btn-secondary" type="button" (click)="volverAGrupos()">
+      ← Cambiar grupo
+    </button>
+  }
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+@if (cargando()) {
+  <div class="card empty">Cargando ejercicios…</div>
+} @else if (grupoActual(); as grupo) {
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2>{{ grupo.nombre }}</h2>
+        <p class="muted small">
+          {{ grupo.descripcion }} · {{ ejerciciosFiltrados().length }} ejercicios
+        </p>
+      </div>
+    </div>
+
+    <div class="toolbar rutinas-toolbar">
+      <div class="field buscador">
+        <label for="buscar-ejercicio">Buscar</label>
+        <input
+          id="buscar-ejercicio"
+          type="search"
+          [ngModelOptions]="{standalone: true}"
+          [ngModel]="busqueda()"
+          (ngModelChange)="buscar($event)"
+          placeholder="Nombre, músculo o equipamiento"
+        />
+      </div>
+      <div class="field">
+        <label for="filtro-equipo">Equipamiento</label>
+        <select
+          id="filtro-equipo"
+          [ngModelOptions]="{standalone: true}"
+          [ngModel]="equipo()"
+          (ngModelChange)="filtrarEquipo($event)"
+        >
+          <option value="">Todos</option>
+          @for (opcion of equipos(); track opcion.valor) {
+            <option [value]="opcion.valor">{{ opcion.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="filtro-musculo">Músculo</label>
+        <select
+          id="filtro-musculo"
+          [ngModelOptions]="{standalone: true}"
+          [ngModel]="musculo()"
+          (ngModelChange)="filtrarMusculo($event)"
+        >
+          <option value="">Todos</option>
+          @for (opcion of musculos(); track opcion.valor) {
+            <option [value]="opcion.valor">{{ opcion.nombre }}</option>
+          }
+        </select>
+      </div>
+      @if (busqueda() || equipo() || musculo()) {
+        <button class="btn btn-secondary" type="button" (click)="limpiarFiltros()">
+          Limpiar
+        </button>
+      }
+    </div>
+
+    @if (ejerciciosPagina().length === 0) {
+      <div class="empty">
+        <strong>Sin resultados</strong>
+        Probá con otro nombre o quitá los filtros.
+      </div>
+    } @else {
+      <div class="ejercicio-grid">
+        @for (ejercicio of ejerciciosPagina(); track ejercicio.id) {
+          <article class="ejercicio-card">
+            <div class="gif-wrap">
+              @if (gifConError(ejercicio.id)) {
+                <div class="gif-fallback">
+                  <span>{{ grupo.icono }}</span>
+                  <small>Demostración no disponible</small>
+                </div>
+              } @else {
+                <app-gif-preview
+                  [src]="ejercicio.gifUrl"
+                  [alt]="'Cómo hacer ' + ejercicio.nombre"
+                  (fallo)="marcarGifError(ejercicio.id)"
+                />
+              }
+            </div>
+            <div class="ejercicio-info">
+              <h3 class="ejercicio-nombre" [title]="ejercicio.nombre">
+                {{ ejercicio.nombre }}
+              </h3>
+              <div class="ejercicio-badges">
+                <span class="badge badge-info">{{ ejercicio.equipoNombre }}</span>
+                <span class="badge badge-neutral">{{ ejercicio.musculoNombre }}</span>
+                <span class="badge badge-warning">{{ ejercicio.categoriaNombre }}</span>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      @if (totalPaginas() > 1) {
+        <div class="pagination">
+          <span>Página {{ paginaActual() }} de {{ totalPaginas() }}</span>
+          <button
+            class="btn btn-secondary btn-small"
+            type="button"
+            [disabled]="paginaActual() <= 1"
+            (click)="cambiarPagina(paginaActual() - 1)"
+          >
+            ← Anterior
+          </button>
+          <button
+            class="btn btn-secondary btn-small"
+            type="button"
+            [disabled]="paginaActual() >= totalPaginas()"
+            (click)="cambiarPagina(paginaActual() + 1)"
+          >
+            Siguiente →
+          </button>
+        </div>
+      }
+    }
+  </div>
+} @else {
+  <div class="grupo-grid">
+    @for (grupo of grupos(); track grupo.id) {
+      <button type="button" class="grupo-card" (click)="seleccionarGrupo(grupo.id)">
+        <span class="grupo-icono">{{ grupo.icono }}</span>
+        <span class="grupo-nombre">{{ grupo.nombre }}</span>
+        <span class="grupo-desc">{{ grupo.descripcion }}</span>
+        <span class="grupo-total">{{ totalGrupo(grupo.id) }} ejercicios</span>
+      </button>
+    }
+  </div>
+}
+
+@if (catalogo(); as catalogo) {
+  <p class="fuente muted small">
+    Demostraciones animadas:
+    <a [href]="catalogo.fuente" target="_blank" rel="noopener noreferrer">ExerciseGymGifsDB</a>.
+  </p>
+}

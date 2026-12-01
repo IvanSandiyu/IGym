@@ -1,11 +1,41 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { socioGuard } from './core/guards/socio.guard';
 import { AdminLayout } from './layout/admin-layout';
+import { PortalLayout } from './layout/portal-layout';
 
 export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./features/login/login').then((m) => m.Login),
+  },
+  {
+    path: 'portal/login',
+    loadComponent: () =>
+      import('./features/portal-login/portal-login').then((m) => m.PortalLogin),
+  },
+  {
+    path: 'portal',
+    component: PortalLayout,
+    canActivate: [socioGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./features/portal-inicio/portal-inicio').then((m) => m.PortalInicio),
+      },
+      {
+        path: 'rutinas',
+        loadComponent: () => import('./features/rutinas/rutinas').then((m) => m.Rutinas),
+      },
+      {
+        path: 'cambiar-password',
+        loadComponent: () =>
+          import('./features/portal-cambiar-password/portal-cambiar-password').then(
+            (m) => m.PortalCambiarPassword,
+          ),
+      },
+    ],
   },
   {
     path: 'admin',
@@ -21,6 +51,7 @@ export const routes: Routes = [
       },
       { path: 'pagos', loadComponent: () => import('./features/pagos/pagos').then((m) => m.Pagos) },
       { path: 'checkins', loadComponent: () => import('./features/checkins/checkins').then((m) => m.Checkins) },
+      { path: 'rutinas', loadComponent: () => import('./features/rutinas/rutinas').then((m) => m.Rutinas) },
       { path: 'reportes', loadComponent: () => import('./features/reportes/reportes').then((m) => m.Reportes) },
     ],
   },

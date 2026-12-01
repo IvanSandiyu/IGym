@@ -50,6 +50,39 @@ public static class GymDbSeeder
             logger.LogInformation("Plan inicial creado: {Plan} ({Precio})", plan.Nombre, plan.Precio);
         }
 
+        // Los socios que ya tenían pagos antes de existir el portal reciben su
+        // acceso en el primer arranque con esta versión.
+        var sociosConPago = await db.Socios
+            .Where(s => s.Membresias.Any())
+            .ToListAsync(cancellationToken);
+
+        var sociosConAcceso = await db.Usuarios
+            .Where(u => u.SocioId != null)
+            .Select(u => u.SocioId!.Value)
+            .ToListAsync(cancellationToken);
+
+        var accesosCreados = 0;
+
+        foreach (var socio in sociosConPago.Where(s => !sociosConAcceso.Contains(s.Id)))
+        {
+            var nombreUsuario = Usuario.NombreUsuarioSocio(socio.Documento);
+
+            if (await db.Usuarios.AnyAsync(u => u.NombreUsuario == nombreUsuario, cancellationToken))
+            {
+                continue;
+            }
+
+            db.Usuarios.Add(Usuario.CrearParaSocio(socio, hasher.Hashear(socio.Documento)));
+            accesosCreados++;
+        }
+
+        if (accesosCreados > 0)
+        {
+            logger.LogInformation(
+                "Accesos al portal creados para {Cantidad} socios existentes.",
+                accesosCreados);
+        }
+
         await db.SaveChangesAsync(cancellationToken);
     }
 }

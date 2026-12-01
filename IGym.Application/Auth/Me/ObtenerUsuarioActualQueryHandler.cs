@@ -34,6 +34,11 @@ public sealed class ObtenerUsuarioActualQueryHandler : IRequestHandler<ObtenerUs
         }
 
         return Resultado<UsuarioDto>.Ok(
-            new UsuarioDto(usuario.Id, usuario.NombreUsuario, usuario.NombreCompleto, usuario.Rol.ToString()));
+            new UsuarioDto(
+                usuario.Id,
+                usuario.NombreUsuario,
+                usuario.NombreCompleto,
+                usuario.Rol.ToString(),
+                usuario.DebeCambiarPassword));
     }
 }

@@ -20,7 +20,7 @@ public sealed class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
 
         builder.Property(u => u.NombreCompleto)
             .IsRequired()
-            .HasMaxLength(150);
+            .HasMaxLength(200);
 
         builder.Property(u => u.PasswordHash)
             .IsRequired()
@@ -32,5 +32,18 @@ public sealed class UsuarioConfiguration : IEntityTypeConfiguration<Usuario>
             .IsRequired();
 
         builder.Property(u => u.Activo).IsRequired();
+
+        builder.Property(u => u.DebeCambiarPassword)
+            .IsRequired()
+            .HasDefaultValue(false);
+
+        builder.HasOne(u => u.Socio)
+            .WithOne()
+            .HasForeignKey<Usuario>(u => u.SocioId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(u => u.SocioId)
+            .IsUnique()
+            .HasFilter("[SocioId] IS NOT NULL");
     }
 }

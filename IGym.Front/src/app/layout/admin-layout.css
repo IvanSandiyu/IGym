@@ -61,7 +61,8 @@
   padding: 0 12px 10px;
 }
 
-.nav a {
+.nav a,
+.nav .nav-enlace {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -72,7 +73,19 @@
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.nav a:hover {
+.nav .nav-enlace {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav a:hover,
+.nav .nav-enlace:hover {
   background: var(--sidebar-hover);
   color: #fff;
 }
@@ -80,6 +93,12 @@
 .nav a.activo {
   background: var(--primary);
   color: #fff;
+}
+
+.nav-externo {
+  margin-left: auto;
+  font-size: 12px;
+  opacity: 0.7;
 }
 
 .icono {

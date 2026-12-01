@@ -3,6 +3,19 @@
     <h1>Panel general</h1>
     <p>Resumen de la actividad del gimnasio.</p>
   </div>
+  <div class="header-acciones">
+    <span
+      class="live"
+      [class.live-on]="estadoConexion() === 'conectado'"
+      [class.live-wait]="estadoConexion() === 'conectando' || estadoConexion() === 'reconectando'"
+    >
+      <span class="live-dot"></span>
+      {{ textoConexion() }}
+    </span>
+    <button class="btn btn-secondary" type="button" (click)="abrirKiosco()">
+      Abrir kiosco ↗
+    </button>
+  </div>
 </div>
 
 @if (cargando()) {
@@ -61,6 +74,13 @@
         <div>
           <strong>Control de ingresos</strong>
           <span>Autorizá el ingreso por DNI</span>
+        </div>
+      </a>
+      <a routerLink="/admin/rutinas" class="acceso">
+        <span class="acceso-icono">☰</span>
+        <div>
+          <strong>Rutinas</strong>
+          <span>Ejercicios por grupo muscular con GIFs</span>
         </div>
       </a>
       <a routerLink="/admin/reportes" class="acceso">

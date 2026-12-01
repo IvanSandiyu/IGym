@@ -32,6 +32,21 @@ export interface Socio {
   membresiaActual: MembresiaResumen | null;
 }
 
+/** Datos que el socio ve en su propio portal. */
+export interface SocioPortal {
+  id: number;
+  documento: string;
+  nombre: string;
+  apellido: string;
+  nombreCompleto: string;
+  telefono: string;
+  fechaAlta: string;
+  activo: boolean;
+  membresiaActual: MembresiaResumen | null;
+  membresiaProgramada: MembresiaResumen | null;
+  debeCambiarPassword: boolean;
+}
+
 export interface Plan {
   id: number;
   nombre: string;
@@ -92,6 +107,17 @@ export interface ResultadoIngreso {
   proximoIngresoUtc: string | null;
 }
 
+/** Evento que llega por SignalR cuando se procesa un ingreso en el kiosco. */
+export interface IngresoEvento {
+  ingresoId: number;
+  autorizado: boolean;
+  documentoIngresado: string;
+  socioId: number | null;
+  socio: string | null;
+  fechaHoraUtc: string;
+  mensaje: string;
+}
+
 export interface ResumenGeneral {
   sociosTotal: number;
   sociosActivos: number;
@@ -125,4 +151,33 @@ export interface Recaudacion {
   moneda: string;
   porDia: RecaudacionPorDia[];
   porMedio: RecaudacionPorMedio[];
+}
+
+/** Catálogo de rutinas: grupos musculares y ejercicios con su GIF demostrativo. */
+export interface GrupoRutina {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  icono: string;
+}
+
+export interface EjercicioRutina {
+  id: string;
+  nombre: string;
+  grupo: string;
+  musculo: string;
+  musculoNombre: string;
+  equipo: string;
+  equipoNombre: string;
+  categoria: string;
+  categoriaNombre: string;
+  gifUrl: string;
+}
+
+export interface CatalogoRutinas {
+  version: number;
+  fuente: string;
+  generado: string;
+  grupos: GrupoRutina[];
+  ejercicios: EjercicioRutina[];
 }

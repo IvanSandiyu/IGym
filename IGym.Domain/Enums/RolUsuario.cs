@@ -3,5 +3,6 @@ namespace IGym.Domain.Enums;
 public enum RolUsuario
 {
     Administrador,
-    Recepcion
+    Recepcion,
+    Socio
 }

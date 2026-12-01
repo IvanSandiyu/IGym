@@ -1,9 +1,12 @@
+using IGym.Api.Hubs;
+using IGym.Api.Realtime;
 using IGym.Application.Checkins.DTOs;
 using IGym.Application.Checkins.ListarIngresos;
 using IGym.Application.Checkins.RegistrarIngreso;
 using IGym.Application.Common.Models;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 
 namespace IGym.Api.Controllers;
 
@@ -11,10 +14,17 @@ namespace IGym.Api.Controllers;
 public sealed class CheckinsController : ApiControllerBase
 {
     private readonly ISender _sender;
+    private readonly IHubContext<IngresosHub> _hub;
+    private readonly ILogger<CheckinsController> _logger;
 
-    public CheckinsController(ISender sender)
+    public CheckinsController(
+        ISender sender,
+        IHubContext<IngresosHub> hub,
+        ILogger<CheckinsController> logger)
     {
         _sender = sender;
+        _hub = hub;
+        _logger = logger;
     }
 
     /// <summary>
@@ -28,7 +38,14 @@ public sealed class CheckinsController : ApiControllerBase
         [FromBody] RegistrarIngresoCommand command,
         CancellationToken cancellationToken)
     {
-        return Responder(await _sender.Send(command, cancellationToken));
+        var resultado = await _sender.Send(command, cancellationToken);
+
+        if (resultado.EsExito && resultado.Valor is { } ingreso)
+        {
+            await NotificarIngresoAsync(command.Documento, ingreso, cancellationToken);
+        }
+
+        return Responder(resultado);
     }
 
     [HttpGet]
@@ -43,5 +60,36 @@ public sealed class CheckinsController : ApiControllerBase
     {
         var query = new ListarIngresosQuery(fecha, socioId, soloAutorizados, pagina, tamanoPagina);
         return Responder(await _sender.Send(query, cancellationToken));
+    }
+
+    /// <summary>
+    /// Notifica a los paneles conectados. Un fallo de la notificación no debe
+    /// hacer fallar el ingreso que ya quedó guardado.
+    /// </summary>
+    private async Task NotificarIngresoAsync(
+        string documento,
+        RegistrarIngresoResultadoDto ingreso,
+        CancellationToken cancellationToken)
+    {
+        var evento = new IngresoRegistradoEvento(
+            ingreso.IngresoId,
+            ingreso.Autorizado,
+            documento,
+            ingreso.Socio?.Id,
+            ingreso.Socio?.NombreCompleto,
+            DateTime.UtcNow,
+            ingreso.Mensaje);
+
+        try
+        {
+            await _hub.Clients.All.SendAsync("ingresoRegistrado", evento, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(
+                ex,
+                "No se pudo notificar en tiempo real el ingreso {IngresoId}.",
+                ingreso.IngresoId);
+        }
     }
 }

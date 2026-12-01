@@ -1,7 +1,10 @@
 import { FormsModule } from '@angular/forms';
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { Ingreso, ResultadoIngreso } from '../../core/models/api.models';
+import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Ingreso, IngresoEvento, ResultadoIngreso } from '../../core/models/api.models';
 import { CheckinsService } from '../../core/services/checkins.service';
+import { IngresosRealtimeService } from '../../core/services/ingresos-realtime.service';
+import { KioscoWindowService } from '../../core/services/kiosco-window.service';
 import { mensajeDeError } from '../../core/utils/errores';
 import { fechaCorta, fechaHora, hoyIso } from '../../core/utils/formato';
 
@@ -13,6 +16,9 @@ import { fechaCorta, fechaHora, hoyIso } from '../../core/utils/formato';
 })
 export class Checkins implements OnInit {
   private readonly service = inject(CheckinsService);
+  private readonly realtime = inject(IngresosRealtimeService);
+  private readonly kiosco = inject(KioscoWindowService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly documento = signal('');
   readonly resultado = signal<ResultadoIngreso | null>(null);
@@ -26,11 +32,27 @@ export class Checkins implements OnInit {
   readonly socioId = signal<number | null>(null);
   readonly filtroAutorizado = signal('');
   readonly cargando = signal(false);
+  readonly estadoConexion = this.realtime.estado;
+  readonly ultimoEvento = signal<IngresoEvento | null>(null);
   readonly formatoFecha = fechaCorta;
   readonly formatoFechaHora = fechaHora;
 
+  private temporizadorEvento: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.limpiarTemporizadorEvento());
+  }
+
   ngOnInit(): void {
     this.cargar();
+
+    this.realtime.ingreso$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((evento) => {
+        this.ultimoEvento.set(evento);
+        this.programarCierreEvento();
+        this.cargar(true);
+      });
   }
 
   registrar(): void {
@@ -49,7 +71,7 @@ export class Checkins implements OnInit {
         this.resultado.set(respuesta);
         this.enviando.set(false);
         this.documento.set('');
-        this.cargar();
+        this.cargar(true);
       },
       error: (err) => {
         this.error.set(mensajeDeError(err, 'No se pudo registrar el ingreso.'));
@@ -58,8 +80,24 @@ export class Checkins implements OnInit {
     });
   }
 
-  cargar(): void {
-    this.cargando.set(true);
+  abrirKiosco(): void {
+    if (!this.kiosco.abrir()) {
+      window.alert(
+        'El navegador bloqueó la ventana del kiosco. Permití las ventanas emergentes para este sitio e intentá de nuevo.',
+      );
+    }
+  }
+
+  cerrarEvento(): void {
+    this.limpiarTemporizadorEvento();
+    this.ultimoEvento.set(null);
+  }
+
+  cargar(silencioso = false): void {
+    if (!silencioso) {
+      this.cargando.set(true);
+    }
+
     const filtro = this.filtroAutorizado();
     this.service
       .listar({
@@ -104,6 +142,19 @@ export class Checkins implements OnInit {
     return Math.max(a, b);
   }
 
+  textoConexion(): string {
+    switch (this.estadoConexion()) {
+      case 'conectado':
+        return 'En vivo';
+      case 'conectando':
+        return 'Conectando…';
+      case 'reconectando':
+        return 'Reconectando…';
+      default:
+        return 'Sin conexión en vivo';
+    }
+  }
+
   motivoLegible(motivo: string | null): string {
     const nombres: Record<string, string> = {
       SocioNoEncontrado: 'Socio no encontrado',
@@ -113,5 +164,20 @@ export class Checkins implements OnInit {
       IngresoReciente: 'Ingreso dentro de las últimas 12 h',
     };
     return motivo ? (nombres[motivo] ?? motivo) : '—';
+  }
+
+  private programarCierreEvento(): void {
+    this.limpiarTemporizadorEvento();
+    this.temporizadorEvento = setTimeout(() => {
+      this.ultimoEvento.set(null);
+      this.temporizadorEvento = null;
+    }, 6000);
+  }
+
+  private limpiarTemporizadorEvento(): void {
+    if (this.temporizadorEvento !== null) {
+      clearTimeout(this.temporizadorEvento);
+      this.temporizadorEvento = null;
+    }
   }
 }
