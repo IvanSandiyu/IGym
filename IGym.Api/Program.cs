@@ -181,11 +181,16 @@ builder.Services.AddRateLimiter(options =>
 });
 
 // Origen de la app Angular en desarrollo. En producción se reemplaza por el dominio real.
+var corsOrigins = builder.Configuration
+    .GetSection("Cors:AllowedOrigins")
+    .Get<string[]>() ?? new[] { "http://localhost:4200" };
+
 builder.Services.AddCors(options =>
     options.AddPolicy("AngularDev", policy => policy
-        .WithOrigins("http://localhost:4200")
+        .WithOrigins(corsOrigins)
         .AllowAnyHeader()
-        .AllowAnyMethod()));
+        .AllowAnyMethod()
+        .AllowCredentials()));
 
 var app = builder.Build();
 

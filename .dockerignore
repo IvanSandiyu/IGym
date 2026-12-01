@@ -1,0 +1,10 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/.git/
+**/screenshots/
+IGym.Front/dist/
+IGym.Front/.angular/
+**/*.user
+**/.vs/
+**/.vscode/
