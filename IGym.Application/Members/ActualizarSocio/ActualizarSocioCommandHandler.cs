@@ -34,6 +34,12 @@ public sealed class ActualizarSocioCommandHandler : IRequestHandler<ActualizarSo
         var email = string.IsNullOrWhiteSpace(request.Email) ? null : Email.Crear(request.Email);
 
         socio.ActualizarDatos(request.Nombre, request.Apellido, request.Telefono, email);
+
+        if (request.EsProfesor is { } esProfesor)
+        {
+            socio.MarcarComoProfesor(esProfesor);
+        }
+
         await _db.SaveChangesAsync(cancellationToken);
 
         return Resultado<SocioDto>.Ok(socio.MapearDto(_fechaHora.Hoy));

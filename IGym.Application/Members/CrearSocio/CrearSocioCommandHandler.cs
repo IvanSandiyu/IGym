@@ -40,6 +40,8 @@ public sealed class CrearSocioCommandHandler : IRequestHandler<CrearSocioCommand
             _fechaHora.Hoy,
             email);
 
+        socio.MarcarComoProfesor(request.EsProfesor);
+
         _db.Socios.Add(socio);
 
         try

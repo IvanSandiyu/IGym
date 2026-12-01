@@ -34,5 +34,7 @@ public sealed class IngresoConfiguration : IEntityTypeConfiguration<Ingreso>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(i => i.FechaHora);
+
+        builder.HasIndex(i => new { i.SocioId, i.Autorizado, i.FechaHora });
     }
 }

@@ -1,0 +1,306 @@
+<div class="page-header">
+  <div>
+    <h1>Mis rutinas</h1>
+    <p>Armá carpetas por día, agregá ejercicios y registrá peso y repeticiones.</p>
+  </div>
+  @if (seleccionada()) {
+    <button class="btn btn-primary" type="button" (click)="abrirPicker()">
+      + Agregar ejercicios
+    </button>
+  }
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+<form class="card crear-rutina" (ngSubmit)="crearRutina()" novalidate>
+  <div class="field crear-campo">
+    <label for="nueva-rutina">Nueva carpeta</label>
+    <input
+      id="nueva-rutina"
+      type="text"
+      [ngModelOptions]="{ standalone: true }"
+      [ngModel]="nuevoNombre()"
+      (ngModelChange)="nuevoNombre.set($event)"
+      placeholder="Ej: Lunes, Martes, Piernas…"
+      maxlength="60"
+      [disabled]="creando()"
+    />
+  </div>
+  <button class="btn btn-primary" type="submit" [disabled]="creando() || !nuevoNombre().trim()">
+    {{ creando() ? 'Creando…' : 'Crear rutina' }}
+  </button>
+</form>
+
+@if (cargando()) {
+  <div class="card empty">Cargando tus rutinas…</div>
+} @else if (rutinas().length === 0) {
+  <div class="card empty">
+    <strong>Sin rutinas todavía</strong>
+    <p>Creá tu primera carpeta arriba y agregá ejercicios desde el catálogo.</p>
+  </div>
+} @else {
+  <div class="rutinas-grid">
+    @for (rutina of rutinas(); track rutina.id) {
+      <article
+        class="rutina-card"
+        [class.activa]="rutina.id === seleccionadaId()"
+        (click)="seleccionar(rutina.id)"
+      >
+        @if (renombrandoId() === rutina.id) {
+          <div class="rutina-renombre" (click)="$event.stopPropagation()">
+            <input
+              type="text"
+              [ngModelOptions]="{ standalone: true }"
+              [ngModel]="nombreEdicion()"
+              (ngModelChange)="nombreEdicion.set($event)"
+              maxlength="60"
+              (keydown.enter)="guardarRenombre(rutina)"
+              (keydown.escape)="cancelarRenombre()"
+            />
+            <button
+              class="icon-btn"
+              type="button"
+              [disabled]="guardandoRenombre()"
+              (click)="guardarRenombre(rutina)"
+              aria-label="Confirmar"
+            >
+              ✓
+            </button>
+            <button
+              class="icon-btn"
+              type="button"
+              [disabled]="guardandoRenombre()"
+              (click)="cancelarRenombre()"
+              aria-label="Cancelar"
+            >
+              ✕
+            </button>
+          </div>
+        } @else {
+          <div class="rutina-card-top">
+            <h3>{{ rutina.nombre }}</h3>
+            <button
+              class="icon-btn"
+              type="button"
+              (click)="empezarRenombre(rutina, $event)"
+              aria-label="Renombrar"
+            >
+              ✎
+            </button>
+          </div>
+        }
+
+        <span class="muted small">{{ rutina.totalEjercicios }} ejercicios</span>
+
+        <button
+          class="btn btn-secondary btn-small rutina-eliminar"
+          type="button"
+          [disabled]="eliminandoRutinaId() === rutina.id"
+          (click)="eliminarRutina(rutina, $event)"
+        >
+          {{ eliminandoRutinaId() === rutina.id ? 'Eliminando…' : 'Eliminar' }}
+        </button>
+      </article>
+    }
+  </div>
+
+  @if (seleccionada(); as rutina) {
+    <section class="card rutina-detalle">
+      <div class="card-header">
+        <div>
+          <h2>{{ rutina.nombre }}</h2>
+          <p class="muted small">
+            {{ rutina.totalEjercicios }} ejercicios · registrá el peso y las reps de cada uno
+          </p>
+        </div>
+        <button class="btn btn-primary btn-small" type="button" (click)="abrirPicker()">
+          + Agregar ejercicios
+        </button>
+      </div>
+
+      @if (rutina.ejercicios.length === 0) {
+        <div class="empty">
+          <strong>Sin ejercicios todavía</strong>
+          <p>Usá “Agregar ejercicios” para buscarlos por músculo.</p>
+        </div>
+      } @else {
+        <div class="ejercicios-lista">
+          @for (ejercicio of rutina.ejercicios; track ejercicio.id) {
+            <article class="ejercicio-item">
+              <div class="gif-mini">
+                @if (gifConError(ejercicio.id)) {
+                  <div class="gif-fallback-mini">
+                    <span>☰</span>
+                  </div>
+                } @else {
+                  <app-gif-preview
+                    [src]="ejercicio.gifUrl"
+                    [alt]="'Cómo hacer ' + ejercicio.nombre"
+                    (fallo)="marcarGifError(ejercicio.id)"
+                  />
+                }
+              </div>
+
+              <div class="ejercicio-datos">
+                <strong>{{ ejercicio.nombre }}</strong>
+                <div class="ejercicio-badges">
+                  <span class="badge badge-info">{{ ejercicio.equipo || 'Sin equipo' }}</span>
+                  <span class="badge badge-neutral">{{ ejercicio.musculo || '—' }}</span>
+                </div>
+              </div>
+
+              <div class="carga">
+                <label class="carga-campo">
+                  <span>Peso (kg)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    [value]="ejercicio.peso"
+                    [disabled]="guardandoEjercicioId() === ejercicio.id"
+                    (change)="actualizarCarga(rutina, ejercicio, 'peso', $event)"
+                  />
+                </label>
+                <label class="carga-campo">
+                  <span>Reps</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="1"
+                    [value]="ejercicio.repeticiones"
+                    [disabled]="guardandoEjercicioId() === ejercicio.id"
+                    (change)="actualizarCarga(rutina, ejercicio, 'repeticiones', $event)"
+                  />
+                </label>
+              </div>
+
+              <button
+                class="icon-btn quitar"
+                type="button"
+                [disabled]="eliminandoEjercicioId() === ejercicio.id"
+                (click)="quitarEjercicio(rutina, ejercicio)"
+                aria-label="Quitar"
+              >
+                {{ eliminandoEjercicioId() === ejercicio.id ? '…' : '✕' }}
+              </button>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  }
+}
+
+@if (pickerAbierto() && seleccionada(); as rutina) {
+  <div class="modal-backdrop" (click)="cerrarPicker()"></div>
+  <section class="modal" role="dialog" aria-modal="true">
+    <header class="modal-header">
+      <div>
+        <h2>Agregar a {{ rutina.nombre }}</h2>
+        <p class="muted small">
+          Buscá por grupo y músculo, y agregá los ejercicios que quieras.
+        </p>
+      </div>
+      <button class="icon-btn" type="button" (click)="cerrarPicker()" aria-label="Cerrar">✕</button>
+    </header>
+
+    <div class="picker-toolbar">
+      <div class="field">
+        <label for="picker-grupo">Grupo</label>
+        <select
+          id="picker-grupo"
+          [ngModelOptions]="{ standalone: true }"
+          [ngModel]="pickerGrupo()"
+          (ngModelChange)="cambiarGrupo($event)"
+        >
+          @for (grupo of grupos(); track grupo.id) {
+            <option [value]="grupo.id">{{ grupo.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="picker-musculo">Músculo</label>
+        <select
+          id="picker-musculo"
+          [ngModelOptions]="{ standalone: true }"
+          [ngModel]="pickerMusculo()"
+          (ngModelChange)="pickerMusculo.set($event)"
+        >
+          <option value="">Todos</option>
+          @for (opcion of musculosPicker(); track opcion.valor) {
+            <option [value]="opcion.valor">{{ opcion.nombre }}</option>
+          }
+        </select>
+      </div>
+      <div class="field buscador">
+        <label for="picker-buscar">Buscar</label>
+        <input
+          id="picker-buscar"
+          type="search"
+          [ngModelOptions]="{ standalone: true }"
+          [ngModel]="pickerBusqueda()"
+          (ngModelChange)="pickerBusqueda.set($event)"
+          placeholder="Nombre del ejercicio"
+        />
+      </div>
+    </div>
+
+    @if (ejerciciosPicker().length === 0) {
+      <div class="empty">Sin resultados para los filtros elegidos.</div>
+    } @else {
+      <p class="muted small picker-resumen">
+        Mostrando {{ ejerciciosPickerVisibles().length }} de {{ ejerciciosPicker().length }} ejercicios.
+      </p>
+
+      <div class="picker-grid">
+        @for (ejercicio of ejerciciosPickerVisibles(); track ejercicio.id) {
+          <article class="picker-card">
+            <div class="gif-mini">
+              @if (gifConError(ejercicio.id)) {
+                <div class="gif-fallback-mini">
+                  <span>☰</span>
+                </div>
+              } @else {
+                <app-gif-preview
+                  [src]="ejercicio.gifUrl"
+                  [alt]="'Cómo hacer ' + ejercicio.nombre"
+                  (fallo)="marcarGifError(ejercicio.id)"
+                />
+              }
+            </div>
+            <div class="picker-info">
+              <strong [title]="ejercicio.nombre">{{ ejercicio.nombre }}</strong>
+              <span class="muted small">
+                {{ ejercicio.musculoNombre }} · {{ ejercicio.equipoNombre }}
+              </span>
+              @if (yaAgregado(ejercicio.id)) {
+                <button class="btn btn-secondary btn-small" type="button" disabled>
+                  Agregado
+                </button>
+              } @else {
+                <button
+                  class="btn btn-primary btn-small"
+                  type="button"
+                  [disabled]="agregandoId() === ejercicio.id"
+                  (click)="agregar(ejercicio)"
+                >
+                  {{ agregandoId() === ejercicio.id ? 'Agregando…' : '+ Agregar' }}
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+
+      @if (ejerciciosPickerVisibles().length < ejerciciosPicker().length) {
+        <div class="picker-mas">
+          <button class="btn btn-secondary" type="button" (click)="mostrarMasPicker()">
+            Mostrar más
+          </button>
+        </div>
+      }
+    }
+  </section>
+}

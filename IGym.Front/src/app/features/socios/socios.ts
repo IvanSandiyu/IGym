@@ -40,6 +40,7 @@ export class Socios implements OnInit {
       [Validators.required, Validators.maxLength(30), Validators.pattern(/^(?=(?:\D*\d){6,})[0-9+()\-\s]{1,30}$/)],
     ],
     email: ['', [Validators.email, Validators.maxLength(200)]],
+    esProfesor: [false],
   });
 
   ngOnInit(): void {
@@ -86,7 +87,7 @@ export class Socios implements OnInit {
 
   abrirNuevo(): void {
     this.editando.set(null);
-    this.form.reset({ documento: '', nombre: '', apellido: '', telefono: '', email: '' });
+    this.form.reset({ documento: '', nombre: '', apellido: '', telefono: '', email: '', esProfesor: false });
     this.form.controls.documento.enable();
     this.formularioVisible.set(true);
     this.error.set(null);
@@ -101,6 +102,7 @@ export class Socios implements OnInit {
       apellido: socio.apellido,
       telefono: socio.telefono,
       email: socio.email ?? '',
+      esProfesor: socio.esProfesor,
     });
     this.form.controls.documento.disable();
     this.formularioVisible.set(true);
@@ -130,8 +132,9 @@ export class Socios implements OnInit {
           apellido: valores.apellido,
           telefono: valores.telefono,
           email: valores.email,
+          esProfesor: valores.esProfesor,
         })
-      : this.service.crear(valores);
+      : this.service.crear({ ...valores, esProfesor: valores.esProfesor });
 
     peticion.subscribe({
       next: () => {
@@ -158,6 +161,21 @@ export class Socios implements OnInit {
         this.cargar();
       },
       error: (err) => this.error.set(mensajeDeError(err, 'No se pudo cambiar el estado.')),
+    });
+  }
+
+  cambiarProfesor(socio: Socio): void {
+    const accion = socio.esProfesor ? 'quitar el rol de profesor a' : 'marcar como profesor a';
+    if (!confirm(`¿Desea ${accion} ${socio.nombreCompleto}?`)) {
+      return;
+    }
+
+    this.service.cambiarProfesor(socio.id, !socio.esProfesor).subscribe({
+      next: () => {
+        this.mensaje.set('Profesor actualizado correctamente.');
+        this.cargar();
+      },
+      error: (err) => this.error.set(mensajeDeError(err, 'No se pudo actualizar el profesor.')),
     });
   }
 

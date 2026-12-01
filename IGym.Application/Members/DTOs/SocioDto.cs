@@ -12,4 +12,5 @@ public sealed record SocioDto(
     string? Email,
     DateOnly FechaAlta,
     bool Activo,
+    bool EsProfesor,
     MembresiaResumenDto? MembresiaActual);

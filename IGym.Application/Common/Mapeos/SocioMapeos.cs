@@ -20,6 +20,7 @@ public static class SocioMapeos
             socio.Email?.Valor,
             socio.FechaAlta,
             socio.Activo,
+            socio.EsProfesor,
             membresia?.MapearResumen(hoy));
     }
 }

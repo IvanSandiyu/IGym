@@ -33,6 +33,12 @@ public class Pago : EntidadBase
     public int? RegistradoPorUsuarioId { get; private set; }
 
     /// <summary>
+    /// Token de concurrencia para evitar actualizaciones perdidas.
+    /// </summary>
+    [System.ComponentModel.DataAnnotations.Timestamp]
+    public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
+
+    /// <summary>
     /// Número de recibo legible, derivado del identificador interno.
     /// </summary>
     public string NumeroRecibo => $"REC-{Id:D6}";

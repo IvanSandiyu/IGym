@@ -66,7 +66,7 @@ namespace IGym.Infrastructure.Persistencia.Migrations
 
                     b.HasIndex("MembresiaId");
 
-                    b.HasIndex("SocioId");
+                    b.HasIndex("SocioId", "Autorizado", "FechaHora");
 
                     b.ToTable("Ingresos", (string)null);
                 });
@@ -92,6 +92,12 @@ namespace IGym.Infrastructure.Persistencia.Migrations
 
                     b.Property<int>("PlanId")
                         .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<int>("SocioId")
                         .HasColumnType("int");
@@ -136,6 +142,12 @@ namespace IGym.Infrastructure.Persistencia.Migrations
 
                     b.Property<int?>("RegistradoPorUsuarioId")
                         .HasColumnType("int");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.Property<int>("SocioId")
                         .HasColumnType("int");
@@ -185,6 +197,98 @@ namespace IGym.Infrastructure.Persistencia.Migrations
                     b.ToTable("PlanesMembresia", (string)null);
                 });
 
+            modelBuilder.Entity("IGym.Domain.Entities.Rutina", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("SocioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SocioId", "Nombre")
+                        .IsUnique();
+
+                    b.ToTable("Rutinas", (string)null);
+                });
+
+            modelBuilder.Entity("IGym.Domain.Entities.RutinaEjercicio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("EjercicioId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Equipo")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GifUrl")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("Grupo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Musculo")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<decimal>("Peso")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("Repeticiones")
+                        .HasColumnType("int");
+
+                    b.Property<int>("RutinaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RutinaId", "EjercicioId")
+                        .IsUnique();
+
+                    b.ToTable("RutinaEjercicios", (string)null);
+                });
+
             modelBuilder.Entity("IGym.Domain.Entities.Socio", b =>
                 {
                     b.Property<int>("Id")
@@ -205,6 +309,11 @@ namespace IGym.Infrastructure.Persistencia.Migrations
                         .IsRequired()
                         .HasMaxLength(8)
                         .HasColumnType("nvarchar(8)");
+
+                    b.Property<bool>("EsProfesor")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false);
 
                     b.Property<DateOnly>("FechaAlta")
                         .HasColumnType("date");
@@ -456,6 +565,28 @@ namespace IGym.Infrastructure.Persistencia.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("IGym.Domain.Entities.Rutina", b =>
+                {
+                    b.HasOne("IGym.Domain.Entities.Socio", "Socio")
+                        .WithMany("Rutinas")
+                        .HasForeignKey("SocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Socio");
+                });
+
+            modelBuilder.Entity("IGym.Domain.Entities.RutinaEjercicio", b =>
+                {
+                    b.HasOne("IGym.Domain.Entities.Rutina", "Rutina")
+                        .WithMany("Ejercicios")
+                        .HasForeignKey("RutinaId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Rutina");
+                });
+
             modelBuilder.Entity("IGym.Domain.Entities.Socio", b =>
                 {
                     b.OwnsOne("IGym.Domain.ObjectValue.Email", "Email", b1 =>
@@ -490,11 +621,18 @@ namespace IGym.Infrastructure.Persistencia.Migrations
                     b.Navigation("Socio");
                 });
 
+            modelBuilder.Entity("IGym.Domain.Entities.Rutina", b =>
+                {
+                    b.Navigation("Ejercicios");
+                });
+
             modelBuilder.Entity("IGym.Domain.Entities.Socio", b =>
                 {
                     b.Navigation("Ingresos");
 
                     b.Navigation("Membresias");
+
+                    b.Navigation("Rutinas");
                 });
 #pragma warning restore 612, 618
         }

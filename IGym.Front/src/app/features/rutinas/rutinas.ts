@@ -1,6 +1,8 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { CatalogoRutinas, EjercicioRutina, GrupoRutina } from '../../core/models/api.models';
+import { AuthService } from '../../core/services/auth.service';
 import { RutinasService } from '../../core/services/rutinas.service';
 import { mensajeDeError } from '../../core/utils/errores';
 import { GifPreviewComponent } from './gif-preview';
@@ -22,12 +24,13 @@ interface OpcionFiltro {
 
 @Component({
   selector: 'app-rutinas',
-  imports: [FormsModule, GifPreviewComponent],
+  imports: [FormsModule, RouterLink, GifPreviewComponent],
   templateUrl: './rutinas.html',
   styleUrl: './rutinas.css',
 })
 export class Rutinas implements OnInit {
   private readonly service = inject(RutinasService);
+  readonly auth = inject(AuthService);
 
   readonly catalogo = signal<CatalogoRutinas | null>(null);
   readonly cargando = signal(true);

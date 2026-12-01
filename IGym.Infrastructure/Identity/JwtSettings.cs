@@ -10,5 +10,5 @@ public sealed class JwtSettings
 
     public string Audience { get; set; } = "IGym.Clientes";
 
-    public int ExpiraMinutos { get; set; } = 480;
+    public int ExpiraMinutos { get; set; } = 120;
 }

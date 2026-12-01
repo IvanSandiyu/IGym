@@ -56,6 +56,7 @@
             <th>Membresía actual</th>
             <th>Alta</th>
             <th>Estado</th>
+            <th>Profesor</th>
             <th class="text-right">Acciones</th>
           </tr>
         </thead>
@@ -86,10 +87,18 @@
                   {{ socio.activo ? 'Activo' : 'Inactivo' }}
                 </span>
               </td>
+              <td>
+                <span class="badge" [class]="socio.esProfesor ? 'badge-info' : 'badge-neutral'">
+                  {{ socio.esProfesor ? 'Profesor' : '—' }}
+                </span>
+              </td>
               <td class="text-right">
                 <div class="actions" style="justify-content: flex-end">
                   <button class="btn btn-secondary btn-small" type="button" (click)="abrirEditar(socio)">
                     Editar
+                  </button>
+                  <button class="btn btn-secondary btn-small" type="button" (click)="cambiarProfesor(socio)">
+                    {{ socio.esProfesor ? 'Quitar profesor' : 'Hacer profesor' }}
                   </button>
                   <button
                     class="btn btn-small"
@@ -182,6 +191,12 @@
             @if (invalidado('email')) {
               <span class="error-text">El email no es válido.</span>
             }
+          </div>
+          <div class="field full">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="esProfesor" />
+              Es profesor (no abona cuota)
+            </label>
           </div>
         </div>
 

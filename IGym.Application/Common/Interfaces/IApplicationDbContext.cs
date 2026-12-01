@@ -26,5 +26,9 @@ public interface IApplicationDbContext
 
     DbSet<Usuario> Usuarios { get; }
 
+    DbSet<Rutina> Rutinas { get; }
+
+    DbSet<RutinaEjercicio> RutinaEjercicios { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

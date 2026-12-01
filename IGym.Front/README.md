@@ -43,6 +43,8 @@ El portal está en `/portal` y su login en `/portal/login`. Se ingresa con **DNI
 
 El portal muestra el estado de la membresía (activa, vencida o programada), los datos del socio y el acceso a las rutinas. El panel y el portal comparten el token en `sessionStorage`, pero cada uno valida el rol: el panel acepta `Administrador`/`Recepcion` y el portal solo `Socio`.
 
+En **Mis rutinas** (`/portal/mis-rutinas`) el socio crea carpetas (por ejemplo, "Lunes"), las renombra o elimina, y agrega ejercicios desde el catálogo buscando por grupo y músculo. Cada ejercicio guarda el peso y las repeticiones que levantó, editables en línea.
+
 ## Rutinas
 
 La vista `/admin/rutinas` muestra un catálogo de ejercicios agrupados por parte del cuerpo. Al entrar se elige un grupo (pecho, espalda, hombros, brazos, piernas, core o cardio) y se listan los ejercicios con un GIF demostrativo, búsqueda por nombre/músculo/equipamiento, filtros y paginación.
@@ -71,6 +73,7 @@ Las animaciones se cargan desde jsDelivr; si un GIF no está disponible, la tarj
 | Login de socios | `/portal/login` | Ingreso con DNI y contraseña. |
 | Portal del socio | `/portal` | Membresía, datos personales y accesos rápidos. |
 | Rutinas del socio | `/portal/rutinas` | El mismo catálogo de rutinas, dentro del portal. |
+| Mis rutinas | `/portal/mis-rutinas` | Carpetas por día con ejercicios, peso y repeticiones. |
 | Cambio de contraseña | `/portal/cambiar-password` | Obligatorio en el primer ingreso. |
 
 ## Estructura

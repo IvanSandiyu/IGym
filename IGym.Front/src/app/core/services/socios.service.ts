@@ -17,6 +17,7 @@ export interface CrearSocioRequest {
   apellido: string;
   telefono: string;
   email?: string | null;
+  esProfesor?: boolean;
 }
 
 export interface ActualizarSocioRequest {
@@ -24,6 +25,7 @@ export interface ActualizarSocioRequest {
   apellido: string;
   telefono: string;
   email?: string | null;
+  esProfesor?: boolean | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -59,5 +61,9 @@ export class SociosService {
 
   cambiarEstado(id: number, activo: boolean): Observable<void> {
     return this.http.patch<void>(`${this.url}/${id}/estado`, { activo });
+  }
+
+  cambiarProfesor(id: number, esProfesor: boolean): Observable<Socio> {
+    return this.http.patch<Socio>(`${this.url}/${id}/profesor`, { esProfesor });
   }
 }

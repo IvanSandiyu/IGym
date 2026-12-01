@@ -1,11 +1,13 @@
 using IGym.Application.Portal.DTOs;
 using IGym.Application.Portal.ObtenerPerfilSocio;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IGym.Api.Controllers;
 
 [Route("api/portal")]
+[Authorize(Policy = "PasswordActualizada")]
 public sealed class PortalController : PortalControllerBase
 {
     private readonly ISender _sender;

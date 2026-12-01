@@ -9,4 +9,5 @@ public sealed record ActualizarSocioCommand(
     string Nombre,
     string Apellido,
     string Telefono,
-    string? Email = null) : IRequest<Resultado<SocioDto>>;
+    string? Email = null,
+    bool? EsProfesor = null) : IRequest<Resultado<SocioDto>>;

@@ -104,6 +104,20 @@ public class Usuario : EntidadBase
     }
 
     /// <summary>
+    /// Actualiza el hash de la contraseña sin alterar el flag de cambio obligatorio.
+    /// Se usa para re-hashear con más iteraciones al iniciar sesión.
+    /// </summary>
+    public void ActualizarHash(string passwordHash)
+    {
+        if (string.IsNullOrWhiteSpace(passwordHash))
+        {
+            throw new DomainException("La contraseña es obligatoria.");
+        }
+
+        PasswordHash = passwordHash;
+    }
+
+    /// <summary>
     /// Nombre interno del usuario del portal. El socio inicia sesión con su DNI,
     /// no con este valor.
     /// </summary>

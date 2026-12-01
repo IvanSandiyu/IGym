@@ -3,11 +3,13 @@ using IGym.Application.Reports.DTOs;
 using IGym.Application.Reports.Recaudacion;
 using IGym.Application.Reports.ResumenGeneral;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace IGym.Api.Controllers;
 
 [Route("api/reportes")]
+[Authorize(Roles = "Administrador")]
 public sealed class ReportesController : ApiControllerBase
 {
     private readonly ISender _sender;

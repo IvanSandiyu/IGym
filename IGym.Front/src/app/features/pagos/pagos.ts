@@ -1,5 +1,5 @@
 import { FormsModule, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { Pago, Plan, Paginado, Socio } from '../../core/models/api.models';
 import { CatalogosService } from '../../core/services/catalogos.service';
 import { PagosService } from '../../core/services/pagos.service';
@@ -35,9 +35,26 @@ export class Pagos implements OnInit {
   readonly socios = signal<Socio[]>([]);
   readonly planes = signal<Plan[]>([]);
   readonly ultimoPago = signal<Pago | null>(null);
+  readonly busquedaSocio = signal('');
+  readonly socioSeleccionado = signal<Socio | null>(null);
+  readonly buscandoSocios = signal(false);
+  private temporizadorBusqueda?: ReturnType<typeof setTimeout>;
   readonly formatoFecha = fechaCorta;
   readonly formatoFechaHora = fechaHora;
   readonly formatoMoneda = moneda;
+
+  readonly sociosFiltrados = computed<Socio[]>(() => {
+    const termino = this.busquedaSocio().trim().toLowerCase();
+    const lista = this.socios();
+
+    if (!termino) {
+      return lista;
+    }
+
+    return lista.filter((socio) =>
+      `${socio.documento} ${socio.nombreCompleto}`.toLowerCase().includes(termino),
+    );
+  });
 
   readonly form = this.fb.nonNullable.group({
     socioId: [0, [Validators.required, Validators.min(1)]],
@@ -102,13 +119,12 @@ export class Pagos implements OnInit {
     this.error.set(null);
     this.mensaje.set(null);
     this.ultimoPago.set(null);
+    this.busquedaSocio.set('');
+    this.socioSeleccionado.set(null);
     this.form.reset({ socioId: 0, medioPago: 'Efectivo', planId: null, observaciones: '' });
     this.formularioVisible.set(true);
 
-    this.sociosService.listar({ soloActivos: true, tamanoPagina: 100 }).subscribe({
-      next: (respuesta) => this.socios.set(respuesta.items),
-      error: (err) => this.error.set(mensajeDeError(err, 'No se pudo cargar la lista de socios.')),
-    });
+    this.cargarSocios('');
 
     this.catalogos.listarPlanes(true).subscribe({
       next: (datos) => this.planes.set(datos),
@@ -116,7 +132,52 @@ export class Pagos implements OnInit {
     });
   }
 
+  cargarSocios(termino: string): void {
+    this.buscandoSocios.set(true);
+
+    this.sociosService
+      .listar({ buscar: termino || undefined, soloActivos: true, tamanoPagina: 20 })
+      .subscribe({
+        next: (respuesta) => {
+          this.socios.set(respuesta.items);
+          this.buscandoSocios.set(false);
+        },
+        error: (err) => {
+          this.error.set(mensajeDeError(err, 'No se pudo cargar la lista de socios.'));
+          this.buscandoSocios.set(false);
+        },
+      });
+  }
+
+  buscarSocio(valor: string): void {
+    this.busquedaSocio.set(valor);
+
+    if (this.temporizadorBusqueda) {
+      clearTimeout(this.temporizadorBusqueda);
+    }
+
+    this.temporizadorBusqueda = setTimeout(() => {
+      this.cargarSocios(valor.trim());
+    }, 250);
+  }
+
+  seleccionarSocio(socio: Socio): void {
+    this.socioSeleccionado.set(socio);
+    this.form.controls.socioId.setValue(socio.id);
+    this.busquedaSocio.set('');
+  }
+
+  limpiarSocio(): void {
+    this.socioSeleccionado.set(null);
+    this.form.controls.socioId.setValue(0);
+    this.busquedaSocio.set('');
+    this.cargarSocios('');
+  }
+
   cerrarFormulario(): void {
+    if (this.temporizadorBusqueda) {
+      clearTimeout(this.temporizadorBusqueda);
+    }
     this.formularioVisible.set(false);
     this.guardando.set(false);
   }

@@ -1,5 +1,6 @@
 using IGym.Application.Common.Models;
 using IGym.Application.Members.ActualizarSocio;
+using IGym.Application.Members.CambiarEstadoProfesor;
 using IGym.Application.Members.CambiarEstadoSocio;
 using IGym.Application.Members.CrearSocio;
 using IGym.Application.Members.DTOs;
@@ -80,7 +81,7 @@ public sealed class SociosController : ApiControllerBase
         [FromBody] ActualizarSocioRequest request,
         CancellationToken cancellationToken)
     {
-        var command = new ActualizarSocioCommand(id, request.Nombre, request.Apellido, request.Telefono, request.Email);
+        var command = new ActualizarSocioCommand(id, request.Nombre, request.Apellido, request.Telefono, request.Email, request.EsProfesor);
         return Responder(await _sender.Send(command, cancellationToken));
     }
 
@@ -97,12 +98,31 @@ public sealed class SociosController : ApiControllerBase
     {
         return Responder(await _sender.Send(new CambiarEstadoSocioCommand(id, request.Activo), cancellationToken));
     }
+
+    /// <summary>
+    /// Marca o desmarca a un socio como profesor (no abona cuota).
+    /// </summary>
+    [HttpPatch("{id:int}/profesor")]
+    [ProducesResponseType(typeof(SocioDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CambiarProfesor(
+        int id,
+        [FromBody] CambiarEstadoProfesorRequest request,
+        CancellationToken cancellationToken)
+    {
+        return Responder(await _sender.Send(
+            new CambiarEstadoProfesorCommand(id, request.EsProfesor),
+            cancellationToken));
+    }
 }
+
+public sealed record CambiarEstadoProfesorRequest(bool EsProfesor);
 
 public sealed record ActualizarSocioRequest(
     string Nombre,
     string Apellido,
     string Telefono,
-    string? Email = null);
+    string? Email = null,
+    bool? EsProfesor = null);
 
 public sealed record CambiarEstadoSocioRequest(bool Activo);

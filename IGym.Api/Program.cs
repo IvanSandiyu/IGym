@@ -1,3 +1,4 @@
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
@@ -8,8 +9,10 @@ using IGym.Infrastructure;
 using IGym.Infrastructure.Identity;
 using IGym.Infrastructure.Persistencia;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using System.Threading.RateLimiting;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -116,11 +119,66 @@ builder.Services
                     status = StatusCodes.Status401Unauthorized,
                     title = "No autenticado. Inicie sesión y envíe el token Bearer."
                 });
+            },
+            OnTokenValidated = async contexto =>
+            {
+                // Revalida que el usuario siga activo: un usuario desactivado deja
+                // de operar aunque su token todavía no haya vencido.
+                var userIdClaim = contexto.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                    ?? contexto.Principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+
+                if (!int.TryParse(userIdClaim, out var userId))
+                {
+                    contexto.Fail("Token inválido.");
+                    return;
+                }
+
+                var db = contexto.HttpContext.RequestServices
+                    .GetService(typeof(IGym.Application.Common.Interfaces.IApplicationDbContext))
+                    as IGym.Application.Common.Interfaces.IApplicationDbContext;
+
+                if (db is null)
+                {
+                    return;
+                }
+
+                var activo = await db.Usuarios
+                    .Where(u => u.Id == userId)
+                    .Select(u => u.Activo)
+                    .FirstOrDefaultAsync();
+
+                if (!activo)
+                {
+                    contexto.Fail("El usuario está desactivado.");
+                }
             }
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("PasswordActualizada", policy =>
+        policy.Requirements.Add(new IGym.Api.Authorization.PasswordActualizadaRequirement()));
+});
+
+builder.Services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler,
+    IGym.Api.Authorization.PasswordActualizadaHandler>();
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    options.AddPolicy("login", context =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            }));
+});
 
 // Origen de la app Angular en desarrollo. En producción se reemplaza por el dominio real.
 builder.Services.AddCors(options =>
@@ -130,6 +188,12 @@ builder.Services.AddCors(options =>
         .AllowAnyMethod()));
 
 var app = builder.Build();
+
+// Soporte para proxy/reverse proxy (X-Forwarded-*).
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
@@ -150,8 +214,24 @@ if (!app.Environment.IsDevelopment())
 
 app.UseCors("AngularDev");
 
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+}
+
+// Headers de seguridad básicos.
+app.Use(async (context, next) =>
+{
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    context.Response.Headers["X-Frame-Options"] = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+    context.Response.Headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()";
+    await next();
+});
+
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 app.MapHub<IngresosHub>("/hubs/ingresos");
@@ -169,9 +249,15 @@ await using (var scope = app.Services.CreateAsyncScope())
     // En tiempo de diseño (dotnet ef) no se debe conectar ni sembrar la base.
     if (!EF.IsDesignTime)
     {
-        // MigrateAsync crea la base de datos si no existe y aplica las migraciones pendientes.
-        await db.Database.MigrateAsync();
-        await GymDbSeeder.SeedAsync(scope.ServiceProvider);
+        var autoMigrate = app.Configuration.GetValue("Database:AutoMigrate", true);
+
+        if (autoMigrate)
+        {
+            // MigrateAsync crea la base de datos si no existe y aplica las migraciones pendientes.
+            // En producción con varias instancias conviene correrlo como paso aparte.
+            await db.Database.MigrateAsync();
+            await GymDbSeeder.SeedAsync(scope.ServiceProvider);
+        }
     }
 }
 

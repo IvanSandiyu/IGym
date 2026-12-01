@@ -9,7 +9,7 @@ namespace IGym.Infrastructure.Identity;
 /// </summary>
 public sealed class PasswordHasherServicio : IPasswordHasher
 {
-    private const int Iteraciones = 100_000;
+    private const int Iteraciones = 600_000;
     private const int TamanoSalt = 16;
     private const int TamanoHash = 32;
 
@@ -66,4 +66,30 @@ public sealed class PasswordHasherServicio : IPasswordHasher
             return false;
         }
     }
+
+    public string HashFalso => _hashFalso;
+
+    public bool NecesitaRehash(string hash)
+    {
+        if (string.IsNullOrWhiteSpace(hash))
+        {
+            return true;
+        }
+
+        var partes = hash.Split('$');
+        if (partes.Length != 4 ||
+            partes[0] != "PBKDF2" ||
+            !int.TryParse(partes[1], out var iteraciones))
+        {
+            return true;
+        }
+
+        return iteraciones < Iteraciones;
+    }
+
+    /// <summary>
+    /// Hash falso usado para igualar los tiempos de respuesta cuando el usuario no existe.
+    /// Se calcula una sola vez al cargar la clase.
+    /// </summary>
+    private static readonly string _hashFalso = new PasswordHasherServicio().Hashear("dummy-para-tiempo-constante");
 }

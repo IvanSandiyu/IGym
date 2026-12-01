@@ -35,6 +35,11 @@ export const routes: Routes = [
             (m) => m.PortalCambiarPassword,
           ),
       },
+      {
+        path: 'mis-rutinas',
+        loadComponent: () =>
+          import('./features/mis-rutinas/mis-rutinas').then((m) => m.MisRutinas),
+      },
     ],
   },
   {

@@ -137,3 +137,21 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 600px) {
+  .membresia-datos {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .accesos {
+    grid-template-columns: 1fr;
+  }
+
+  .acceso {
+    padding: 14px;
+  }
+
+  .membresia-plan {
+    font-size: 20px;
+  }
+}

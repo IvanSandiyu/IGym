@@ -113,13 +113,46 @@
       <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
         <div class="form-grid">
           <div class="field full">
-            <label for="socio">Socio</label>
-            <select id="socio" formControlName="socioId" [class.input-error]="form.controls.socioId.invalid && form.controls.socioId.touched">
-              <option [ngValue]="0">Seleccione un socio</option>
-              @for (socio of socios(); track socio.id) {
-                <option [ngValue]="socio.id">{{ socio.documento }} · {{ socio.nombreCompleto }}</option>
+            <label for="socio-busqueda">Socio</label>
+
+            @if (socioSeleccionado(); as seleccionado) {
+              <div class="socio-seleccionado">
+                <div>
+                  <strong>{{ seleccionado.nombreCompleto }}</strong>
+                  <span class="muted small">DNI {{ seleccionado.documento }}</span>
+                </div>
+                <button class="btn btn-secondary btn-small" type="button" (click)="limpiarSocio()">Cambiar</button>
+              </div>
+            } @else {
+              <input
+                id="socio-busqueda"
+                type="search"
+                [ngModelOptions]="{ standalone: true }"
+                [ngModel]="busquedaSocio()"
+                (ngModelChange)="buscarSocio($event)"
+                placeholder="Buscar por DNI o nombre…"
+                autocomplete="off"
+              />
+              @if (buscandoSocios()) {
+                <span class="muted small">Buscando…</span>
               }
-            </select>
+              @if (sociosFiltrados().length > 0) {
+                <ul class="socio-lista">
+                  @for (socio of sociosFiltrados(); track socio.id) {
+                    <li>
+                      <button type="button" class="socio-opcion" (click)="seleccionarSocio(socio)">
+                        <strong>{{ socio.nombreCompleto }}</strong>
+                        <span class="muted small">DNI {{ socio.documento }}</span>
+                      </button>
+                    </li>
+                  }
+                </ul>
+              } @else if (busquedaSocio().trim() && !buscandoSocios()) {
+                <span class="muted small">Sin resultados.</span>
+              }
+            }
+
+            <input type="hidden" formControlName="socioId" />
             @if (form.controls.socioId.invalid && form.controls.socioId.touched) {
               <span class="error-text">Seleccione un socio activo.</span>
             }

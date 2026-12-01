@@ -13,6 +13,7 @@ Por ahora el alcance es:
 - Actualización en tiempo real del panel con **SignalR** cuando alguien registra un ingreso desde el kiosco.
 - Biblioteca de rutinas por grupo muscular con GIFs demostrativos, en la sección **Rutinas** del panel.
 - Portal de socios con login propio por DNI y contraseña. El primer pago habilita el acceso con el DNI como contraseña inicial y obliga a cambiarla en el primer ingreso.
+- Rutinas personales por socio: carpetas (por día u objetivo) con ejercicios del catálogo, búsqueda por músculo y registro de peso y repeticiones.
 - Reportes básicos de recaudación y estado general.
 
 El frontend está en `IGym.Front` (Angular 20): panel de administración, portal de socios y kiosco de ingreso, todos con JWT.
@@ -102,7 +103,7 @@ Detalles y estructura del front: `IGym.Front/README.md`.
 ```text
 IGym.Domain/
   Common/          EntidadBase, IAuditable
-  Entities/        Socio, Membresia, Pago, Ingreso, PlanMembresia, Usuario
+  Entities/        Socio, Membresia, Pago, Ingreso, PlanMembresia, Usuario, Rutina, RutinaEjercicio
   Enums/           EstadoMembresia, MedioPago, RolUsuario, MotivoRechazoIngreso
   ObjectValue/     Dinero, Email, RangoFechas
   Exceptions/      DomainException, MembresiaVencidaException
@@ -115,6 +116,7 @@ IGym.Application/
   Payments/        Registro y consulta de pagos
   Checkins/        Registro y consulta de ingresos
   Portal/          Login, perfil y cambio de contraseña del socio
+  Routines/        Rutinas personales por socio (carpetas, ejercicios, peso y reps)
   Reports/         Resumen general y recaudación
 
 IGym.Infrastructure/
@@ -155,6 +157,18 @@ Los endpoints del panel aceptan los roles `Administrador` y `Recepcion`; los del
 | `POST` | `/api/portal/auth/login` | Login del socio con DNI y contraseña. |
 | `POST` | `/api/portal/auth/cambiar-password` | Cambia la contraseña del socio autenticado. |
 | `GET` | `/api/portal/perfil` | Datos del socio y estado de su membresía. |
+
+### Rutinas del socio
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| `GET` | `/api/portal/rutinas` | Lista las carpetas (rutinas) del socio con sus ejercicios. |
+| `POST` | `/api/portal/rutinas` | Crea una carpeta (`{ nombre }`). |
+| `PUT` | `/api/portal/rutinas/{id}` | Renombra la carpeta. |
+| `DELETE` | `/api/portal/rutinas/{id}` | Elimina la carpeta y sus ejercicios. |
+| `POST` | `/api/portal/rutinas/{id}/ejercicios` | Agrega un ejercicio con peso y reps. |
+| `PUT` | `/api/portal/rutinas/{id}/ejercicios/{ejercicioId}` | Actualiza peso y reps. |
+| `DELETE` | `/api/portal/rutinas/{id}/ejercicios/{ejercicioId}` | Quita el ejercicio. |
 
 ### Socios
 
@@ -343,11 +357,12 @@ dotnet ef migrations add NombreMigracion \
 dotnet ef database update --project IGym.Infrastructure --startup-project IGym.Api
 ```
 
-La API también aplica las migraciones pendientes al iniciar. La migración `AccesoPortalSocio` agrega a `Usuarios` el vínculo con el socio (`SocioId`), el flag `DebeCambiarPassword` y el índice único del vínculo. Al arrancar, el seeder crea el acceso al portal de los socios que ya tenían pagos registrados, usando su DNI como contraseña inicial.
+La API también aplica las migraciones pendientes al iniciar. La migración `AccesoPortalSocio` agrega a `Usuarios` el vínculo con el socio (`SocioId`), el flag `DebeCambiarPassword` y el índice único del vínculo. Al arrancar, el seeder crea el acceso al portal de los socios que ya tenían pagos registrados, usando su DNI como contraseña inicial. La migración `RutinasSocio` crea las tablas `Rutinas` y `RutinaEjercicios`, con el índice único de nombre por socio y el índice único de ejercicio por rutina.
 
 ## Próximos pasos sugeridos
 
 - Gestión de usuarios administrativos y reseteo de contraseñas desde el panel.
 - Vencimiento automático de membresías mediante un job en segundo plano.
 - Apto médico y reservas de clases (las carpetas ya están preparadas).
+- Historial de cargas (peso/reps) por ejercicio en el tiempo.
 - Integración con una pasarela de pago y envío de recibos por email.

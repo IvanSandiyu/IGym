@@ -34,6 +34,8 @@ public sealed class SocioConfiguration : IEntityTypeConfiguration<Socio>
 
         builder.Property(s => s.Activo).IsRequired();
 
+        builder.Property(s => s.EsProfesor).IsRequired().HasDefaultValue(false);
+
         builder.OwnsOne(s => s.Email, email =>
         {
             email.Property(e => e.Valor)
@@ -50,5 +52,10 @@ public sealed class SocioConfiguration : IEntityTypeConfiguration<Socio>
             .WithOne(i => i.Socio)
             .HasForeignKey(i => i.SocioId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(s => s.Rutinas)
+            .WithOne(r => r.Socio)
+            .HasForeignKey(r => r.SocioId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

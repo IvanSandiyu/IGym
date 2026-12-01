@@ -8,6 +8,11 @@
       ← Cambiar grupo
     </button>
   }
+  @if (auth.esSocio()) {
+    <a class="btn btn-secondary" routerLink="/portal/mis-rutinas">
+      Mis rutinas →
+    </a>
+  }
 </div>
 
 @if (error()) {

@@ -50,7 +50,7 @@ public sealed class RegistrarIngresoCommandHandler
             _db.ChangeTracker.Clear();
 
             await using var transaccion = await _db.Database.BeginTransactionAsync(
-                IsolationLevel.Serializable,
+                IsolationLevel.ReadCommitted,
                 cancellationToken);
 
             var socio = await _db.Socios
@@ -102,11 +102,6 @@ public sealed class RegistrarIngresoCommandHandler
                     null,
                     null,
                     null));
-            }
-
-            foreach (var membresia in socio.Membresias)
-            {
-                membresia.ActualizarEstado(hoy);
             }
 
             var ultimoIngreso = await _db.Ingresos

@@ -132,6 +132,8 @@
   .menu-btn {
     display: block;
     margin-left: auto;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .portal-nav {
@@ -149,12 +151,20 @@
   }
 
   .portal-nav a {
-    padding: 10px 12px;
+    padding: 12px 14px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
   }
 
   .portal-usuario {
     order: 3;
     margin-left: auto;
+    gap: 8px;
+  }
+
+  .portal-usuario .btn {
+    min-height: 40px;
   }
 
   .nombre {
@@ -162,7 +172,7 @@
   }
 
   .portal-content {
-    padding: 18px 16px;
+    padding: 16px 14px;
   }
 
   .backdrop {
@@ -171,5 +181,20 @@
     inset: 0;
     background: rgba(15, 23, 42, 0.35);
     z-index: 9;
+  }
+}
+
+@media (max-width: 480px) {
+  .portal-topbar {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .marca-texto small {
+    display: none;
+  }
+
+  .portal-content {
+    padding: 12px 10px;
   }
 }

@@ -27,9 +27,16 @@ public class Socio : EntidadBase
 
     public bool Activo { get; private set; } = true;
 
+    /// <summary>
+    /// Indica si el socio es profesor del gimnasio (no abona cuota).
+    /// </summary>
+    public bool EsProfesor { get; private set; }
+
     public ICollection<Membresia> Membresias { get; private set; } = new List<Membresia>();
 
     public ICollection<Ingreso> Ingresos { get; private set; } = new List<Ingreso>();
+
+    public ICollection<Rutina> Rutinas { get; private set; } = new List<Rutina>();
 
     public string NombreCompleto => $"{Nombre} {Apellido}".Trim();
 
@@ -61,6 +68,8 @@ public class Socio : EntidadBase
     }
 
     public void CambiarEstado(bool activo) => Activo = activo;
+
+    public void MarcarComoProfesor(bool esProfesor) => EsProfesor = esProfesor;
 
     public Membresia? MembresiaActual(DateOnly hoy)
     {

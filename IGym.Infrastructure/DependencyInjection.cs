@@ -22,10 +22,12 @@ public static class DependencyInjection
                 "Configure la cadena de conexión 'GymDb' mediante User Secrets o la variable de entorno ConnectionStrings__GymDb.");
         }
 
-        services.AddDbContext<GymDbContext>(options =>
+        services.AddDbContextPool<GymDbContext>(options =>
             options.UseSqlServer(connectionString, sql => sql.EnableRetryOnFailure(3)));
 
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<GymDbContext>());
+
+        services.AddMemoryCache();
 
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
 

@@ -28,6 +28,12 @@ public class Membresia : EntidadBase
 
     public Dinero PrecioPagado { get; private set; } = null!;
 
+    /// <summary>
+    /// Token de concurrencia para evitar actualizaciones perdidas.
+    /// </summary>
+    [System.ComponentModel.DataAnnotations.Timestamp]
+    public byte[] RowVersion { get; private set; } = Array.Empty<byte>();
+
     public static Membresia Crear(
         Socio socio,
         PlanMembresia plan,

@@ -29,6 +29,7 @@ export interface Socio {
   email: string | null;
   fechaAlta: string;
   activo: boolean;
+  esProfesor: boolean;
   membresiaActual: MembresiaResumen | null;
 }
 
@@ -180,4 +181,44 @@ export interface CatalogoRutinas {
   generado: string;
   grupos: GrupoRutina[];
   ejercicios: EjercicioRutina[];
+}
+
+/** Rutina personal del socio, organizada como una carpeta. */
+export interface RutinaEjercicio {
+  id: number;
+  ejercicioId: string;
+  nombre: string;
+  grupo: string;
+  musculo: string;
+  equipo: string;
+  gifUrl: string;
+  peso: number;
+  repeticiones: number;
+}
+
+export interface Rutina {
+  id: number;
+  nombre: string;
+  totalEjercicios: number;
+  ejercicios: RutinaEjercicio[];
+}
+
+export interface CrearRutinaRequest {
+  nombre: string;
+}
+
+export interface AgregarEjercicioRequest {
+  ejercicioId: string;
+  nombre: string;
+  grupo: string;
+  musculo: string;
+  equipo: string;
+  gifUrl: string;
+  peso: number;
+  repeticiones: number;
+}
+
+export interface ActualizarEjercicioRequest {
+  peso: number;
+  repeticiones: number;
 }

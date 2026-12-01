@@ -4,23 +4,35 @@ using IGym.Application.Common.Models;
 using IGym.Application.Memberships.DTOs;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace IGym.Application.Memberships.ListarPlanes;
 
 public sealed class ListarPlanesQueryHandler
     : IRequestHandler<ListarPlanesQuery, Resultado<IReadOnlyList<PlanDto>>>
 {
-    private readonly IApplicationDbContext _db;
+    private const int SegundosDeCache = 60;
 
-    public ListarPlanesQueryHandler(IApplicationDbContext db)
+    private readonly IApplicationDbContext _db;
+    private readonly IMemoryCache _cache;
+
+    public ListarPlanesQueryHandler(IApplicationDbContext db, IMemoryCache cache)
     {
         _db = db;
+        _cache = cache;
     }
 
     public async Task<Resultado<IReadOnlyList<PlanDto>>> Handle(
         ListarPlanesQuery request,
         CancellationToken cancellationToken)
     {
+        var clave = $"planes:{request.SoloActivos?.ToString() ?? "todos"}";
+
+        if (_cache.TryGetValue(clave, out IReadOnlyList<PlanDto>? cacheado) && cacheado is not null)
+        {
+            return Resultado<IReadOnlyList<PlanDto>>.Ok(cacheado);
+        }
+
         var query = _db.Planes.AsNoTracking().AsQueryable();
 
         if (request.SoloActivos == true)
@@ -33,6 +45,10 @@ public sealed class ListarPlanesQueryHandler
             .ThenBy(p => p.Nombre)
             .ToListAsync(cancellationToken);
 
-        return Resultado<IReadOnlyList<PlanDto>>.Ok(planes.Select(p => p.MapearDto()).ToList());
+        var dtos = planes.Select(p => p.MapearDto()).ToList();
+
+        _cache.Set(clave, (IReadOnlyList<PlanDto>)dtos, TimeSpan.FromSeconds(SegundosDeCache));
+
+        return Resultado<IReadOnlyList<PlanDto>>.Ok(dtos);
     }
 }

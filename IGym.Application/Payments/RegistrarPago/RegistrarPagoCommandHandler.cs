@@ -31,6 +31,43 @@ public sealed class RegistrarPagoCommandHandler : IRequestHandler<RegistrarPagoC
 
     public async Task<Resultado<PagoDto>> Handle(RegistrarPagoCommand request, CancellationToken cancellationToken)
     {
+        var estrategia = _db.Database.CreateExecutionStrategy();
+
+        return await estrategia.ExecuteAsync(async () =>
+        {
+            _db.ChangeTracker.Clear();
+
+            await using var transaccion = await _db.Database.BeginTransactionAsync(
+                System.Data.IsolationLevel.Serializable,
+                cancellationToken);
+
+            try
+            {
+                var resultado = await EjecutarAsync(request, cancellationToken);
+
+                if (resultado.EsExito)
+                {
+                    await transaccion.CommitAsync(cancellationToken);
+                }
+                else
+                {
+                    await transaccion.RollbackAsync(cancellationToken);
+                }
+
+                return resultado;
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                await transaccion.RollbackAsync(cancellationToken);
+                return Resultado<PagoDto>.Falla(
+                    "El pago no pudo registrarse por una operación concurrente. Intente nuevamente.",
+                    409);
+            }
+        });
+    }
+
+    private async Task<Resultado<PagoDto>> EjecutarAsync(RegistrarPagoCommand request, CancellationToken cancellationToken)
+    {
         var socio = await _db.Socios
             .Include(s => s.Membresias)
             .FirstOrDefaultAsync(s => s.Id == request.SocioId, cancellationToken);

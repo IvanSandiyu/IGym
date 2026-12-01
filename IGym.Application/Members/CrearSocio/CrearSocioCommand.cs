@@ -9,4 +9,5 @@ public sealed record CrearSocioCommand(
     string Nombre,
     string Apellido,
     string Telefono,
-    string? Email = null) : IRequest<Resultado<SocioDto>>;
+    string? Email = null,
+    bool EsProfesor = false) : IRequest<Resultado<SocioDto>>;

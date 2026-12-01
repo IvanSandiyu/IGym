@@ -51,19 +51,16 @@ public static class GymDbSeeder
         }
 
         // Los socios que ya tenían pagos antes de existir el portal reciben su
-        // acceso en el primer arranque con esta versión.
-        var sociosConPago = await db.Socios
-            .Where(s => s.Membresias.Any())
-            .ToListAsync(cancellationToken);
-
-        var sociosConAcceso = await db.Usuarios
-            .Where(u => u.SocioId != null)
-            .Select(u => u.SocioId!.Value)
+        // acceso en el primer arranque con esta versión. Solo se procesan los que
+        // todavía no tienen usuario, para no recorrer toda la tabla en cada inicio.
+        var sociosConPagoSinAcceso = await db.Socios
+            .Where(s => s.Membresias.Any() &&
+                        !db.Usuarios.Any(u => u.SocioId == s.Id))
             .ToListAsync(cancellationToken);
 
         var accesosCreados = 0;
 
-        foreach (var socio in sociosConPago.Where(s => !sociosConAcceso.Contains(s.Id)))
+        foreach (var socio in sociosConPagoSinAcceso)
         {
             var nombreUsuario = Usuario.NombreUsuarioSocio(socio.Documento);
 

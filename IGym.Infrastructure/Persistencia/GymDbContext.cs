@@ -28,6 +28,10 @@ public class GymDbContext : DbContext, IApplicationDbContext
 
     public DbSet<Usuario> Usuarios => Set<Usuario>();
 
+    public DbSet<Rutina> Rutinas => Set<Rutina>();
+
+    public DbSet<RutinaEjercicio> RutinaEjercicios => Set<RutinaEjercicio>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(GymDbContext).Assembly);
