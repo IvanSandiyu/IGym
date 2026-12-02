@@ -180,7 +180,8 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 
-// Origen de la app Angular en desarrollo. En producción se reemplaza por el dominio real.
+// Orígenes permitidos: dominio de Vercel en producción y localhost para pruebas locales.
+// Se configuran en appsettings.json -> Cors:AllowedOrigins (o Cors__AllowedOrigins__N por entorno).
 var corsOrigins = builder.Configuration
     .GetSection("Cors:AllowedOrigins")
     .Get<string[]>() ?? new[] { "http://localhost:4200" };
@@ -230,7 +231,8 @@ app.Use(async (context, next) =>
     context.Response.Headers["X-Content-Type-Options"] = "nosniff";
     context.Response.Headers["X-Frame-Options"] = "DENY";
     context.Response.Headers["Referrer-Policy"] = "no-referrer";
-    context.Response.Headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=()";
+    // La cámara se necesita para el escaneo de máquinas; se permite solo en este origen.
+    context.Response.Headers["Permissions-Policy"] = "geolocation=(), microphone=(), camera=(self)";
     await next();
 });
 

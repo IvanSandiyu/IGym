@@ -1,99 +1,128 @@
-# Guía de despliegue (nube) — IGym
+# Guía de despliegue — IGym (Vercel + MonsterASP)
 
-Stack: frontend Angular en **Vercel**, backend .NET 9 en **Azure App Service** (o Render/Fly), base de datos en **Azure SQL Database** (tier gratuito). Se mantiene SQL Server, sin migrar a Postgres.
+Estado actual:
 
-## 1. Base de datos — Azure SQL Database (gratis)
+- **Frontend**: Vercel → URL final a confirmar en el dashboard (el proyecto debe estar desplegado).
+- **Base de datos**: MonsterASP SQL Server (`db84564`) — connection string aplicada.
+- **API**: MonsterASP → `https://igym.runasp.net` — **desplegada y verificada** (`/health`, login admin, CORS y consultas autorizadas OK).
 
-1. Crear cuenta en https://azure.microsoft.com/free (requiere tarjeta, no cobra si te quedás en el tier gratuito).
-2. Portal Azure → **Crear recurso → SQL Database**.
-   - Servidor: crear nuevo, región cercana, autenticación SQL (usuario/contraseña). Guardar la contraseña.
-   - Plan: **"Uso gratuito" / Free tier** (32 GB, 100k vCore-s/mes). Si no aparece, elegir DTU "Basic" (~5 USD/mes) o Serverless.
-3. En el servidor SQL, **Firewall → Permitir servicios de Azure** (para que el backend se conecte) y agregar tu IP para administrar.
-4. Connection string (SQL auth, sin Trusted_Connection):
-   ```
-   Server=tcp:<servidor>.database.windows.net,1433;Initial Catalog=IGym;Persist Security Info=False;User ID=<usuario>;Password=<contraseña>;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;
-   ```
+La API sigue siendo .NET 9 con SQL Server, sin migrar a Postgres.
 
-> Alternativa sin nube: si solo querés probar, podés exponer tu SQL Server local con un túnel (ngrok/cloudflare) pero no es recomendable para producción.
+---
 
-## 2. Backend — Azure App Service (gratis)
+## 1. Lo que ya quedó configurado en el repo
 
-1. Portal Azure → **Crear recurso → Web App**.
-   - Runtime: **.NET 9** (Linux o Windows).
-   - Plan: **F1 Free** (1 GB RAM, 60 min CPU/día). Suficiente para 3 usuarios.
-2. En la Web App → **Configuración → Variables de entorno (Application settings)**, agregar:
-   - `ConnectionStrings__GymDb` = (connection string del paso 1)
-   - `Jwt__Key` = (clave de al menos 32 caracteres, generar una nueva para producción)
-   - `Jwt__Issuer` = `IGym.Api`
-   - `Jwt__Audience` = `IGym.Clientes`
-   - `Admin__Usuario` = `admin`
-   - `Admin__Password` = (contraseña del admin)
-   - `Admin__NombreCompleto` = `Administrador`
-   - `ZonaHoraria` = `America/Argentina/Buenos_Aires`
-   - `Gemini__ApiKey` = (tu API key de Gemini, si usás escaneo)
-   - `Gemini__Model` = `gemini-4-hydrogen`
-   - `Database__AutoMigrate` = `true`
-   - `Cors__AllowedOrigins__0` = `https://TU-FRONT.vercel.app`
-3. Desplegar el backend:
-   - Opción A (más simple): desde Visual Studio → click derecho en `IGym.Api` → **Publish → Azure App Service**.
-   - Opción B (CLI): `dotnet publish IGym.Api/IGym.Api.csproj -c Release -o ./publish` y luego subir el zip con `az webapp deploy` (requiere Azure CLI).
-   - Opción C (Docker): usar el `Dockerfile` de la raíz y publicar la imagen en Azure Container Registry / Docker Hub, luego apuntar la Web App a la imagen.
-4. Verificar: `https://TU-API.azurewebsites.net/health` debe devolver `{ "estado": "ok" }`.
+| Archivo | Cambio |
+|---|---|
+| `IGym.Api/appsettings.Production.json` | Connection string de MonsterASP, JWT, password del admin, Gemini y `Database:AutoMigrate=true`. **Está en `.gitignore`**: no se sube a git, pero sí se publica con la API. |
+| `IGym.Api/appsettings.json` | `Cors:AllowedOrigins` con el dominio de Vercel (y `localhost:4200` para pruebas). |
+| `IGym.Api/Program.cs` | CORS configurable por entorno y `camera=(self)` para que funcione el escaneo con cámara. |
+| `IGym.Api/web.config` | Configuración IIS / `AspNetCoreModuleV2` para publicar por FTP o Web Deploy. |
+| `IGym.Front/src/environments/environment.prod.ts` | Apunta a `https://igym.runasp.net/api` y `/hubs/ingresos`. |
+| `IGym.Front/angular.json` | El build de producción usa `environment.prod.ts`. |
 
-> Nota: en el tier gratuito la app "duerme" tras inactividad y el primer request tarda ~10-30 s (cold start). Para un uso diario de 3 personas es aceptable. Si molesta, subir a un plan pago (~10 USD/mes) o usar Render/Railway.
+> Si publicás con **GitHub/Git deploy** en MonsterASP, `appsettings.Production.json` NO se sube porque está ignorado. En ese caso cargá los valores como **variables de entorno** en el panel de MonsterASP (ver sección 2, paso 3).
 
-## 3. Frontend — Vercel (gratis)
+---
 
-1. Crear cuenta en https://vercel.com (login con GitHub).
-2. Subir el repo a GitHub (si no está) o importar el proyecto.
-3. En Vercel → **New Project → importar `IGym.Front`** (root directory = `IGym.Front`).
-4. Configurar:
-   - Framework Preset: **Angular** (o "Other" con build command `npm run build` y output dir `dist/IGym.Front/browser`).
-   - Build Command: `npm run build`
-   - Output Directory: `dist/IGym.Front/browser`
-5. Antes de desplegar, editar `IGym.Front/src/environments/environment.prod.ts` con la URL real de tu API:
-   ```ts
-   export const environment = {
-     apiUrl: 'https://TU-API.azurewebsites.net/api',
-     hubUrl: 'https://TU-API.azurewebsites.net/hubs/ingresos',
-   };
-   ```
-6. Vercel despliega automáticamente en cada push. La URL final será algo como `https://igym-xxx.vercel.app`.
-7. Actualizar la variable `Cors__AllowedOrigins__0` del backend con esa URL y reiniciar la Web App.
+## 2. Desplegar la API en MonsterASP
 
-## 4. Uso en el celular
+### Opción A: Visual Studio (recomendada)
 
-- Abrir `https://TU-FRONT.vercel.app` en el navegador del celular.
-- (Opcional) Instalar como PWA: en Chrome → menú → "Agregar a pantalla de inicio". Queda como app.
-- Para APK real (Capacitor) no hace falta si usás PWA; si querés APK, ver sección 5.
+1. Entrá a https://admin.monsterasp.net → **Websites** → el website cuya URL es `https://igym.runasp.net` → pestaña **Deploy** → en **Visual Studio access** habilitá **WebDeploy** → **Download publish profile**. Se descarga un archivo `.publishSettings`.
+2. En Visual Studio: click derecho en `IGym.Api` → **Publish** → **Import profile** → elegí ese `.publishSettings` → **Publish**.
+   > El `.publishSettings` contiene credenciales: no lo subas a git (ya agregué `*.publishSettings` a `.gitignore`).
+3. Publicá. Visual Studio sube los archivos y genera/usa el `web.config`.
+4. Confirmá que en la carpeta publicada esté `appsettings.Production.json`.
 
-## 5. (Opcional) Generar APK con Capacitor
+### Opción B: FTP / ZIP
 
-Requiere Android Studio + SDK instalado en tu PC.
+1. `dotnet publish IGym.Api/IGym.Api.csproj -c Release -o .\publish`
+2. Subí **todo** el contenido de `.\publish` al `wwwroot` del website (o comprimilo y extraelo en el File manager).
+3. Verificá que estén `IGym.Api.dll`, `web.config` y `appsettings.Production.json`.
 
-```bash
-cd IGym.Front
-npm install @capacitor/core @capacitor/cli @capacitor/android
-npx cap init IGym com.igym.app --web-dir=dist/IGym.Front/browser
-npm run build
-npx cap add android
-npx cap copy
-npx cap open android   # abre Android Studio -> Build APK
+### Opción C: variables de entorno en el panel (alternativa a appsettings.Production.json)
+
+MonsterASP soporta environment variables. Cargá estas si no subiste el archivo:
+
+```
+ConnectionStrings__GymDb = <la connection string que te dio MonsterASP>
+Jwt__Key                  = <la clave JWT (≥ 32 caracteres)>
+Jwt__Issuer               = IGym.Api
+Jwt__Audience             = IGym.Clientes
+Admin__Usuario            = admin
+Admin__Password           = <la contraseña del admin>
+Admin__NombreCompleto     = Administrador
+Gemini__ApiKey            = <tu API key de Gemini>
+Gemini__Model             = gemini-4-hydrogen
+Database__AutoMigrate     = true
+Cors__AllowedOrigins__0   = https://igym-vercel.app
+Cors__AllowedOrigins__1   = https://www.igym-vercel.app
+Cors__AllowedOrigins__2   = https://igym-vercel.vercel.app
+Cors__AllowedOrigins__3   = http://localhost:4200
 ```
 
-La `apiUrl` debe ser la URL pública (no localhost) para que funcione fuera de tu red.
+> Los valores de `Jwt__Key`, `Admin__Password` y `Gemini__ApiKey` ya están en `appsettings.Production.json` (copiados de tus User Secrets). No hace falta volver a escribirlos si usás ese archivo.
 
-## 6. Checklist de producción
+### Verificación
 
-- [ ] `Jwt__Key` distinto al de desarrollo, ≥ 32 chars.
-- [ ] `Admin__Password` fuerte.
-- [ ] CORS solo el dominio de Vercel (no `*`).
-- [ ] `Database__AutoMigrate=true` solo en el primer deploy; luego podés ponerlo en `false`.
-- [ ] HTTPS forzado (App Service lo hace por defecto).
-- [ ] Probar login admin, alta de socio, check-in en kiosco, portal de socio y escaneo.
+Abrí `https://igym.runasp.net/health`. Debe responder:
 
-## Notas
+```json
+{ "estado": "ok", "fechaUtc": "..." }
+```
 
-- El backend usa `Encrypt=True` y `TrustServerCertificate=False` en producción; asegurate de que la connection string de Azure SQL tenga `Encrypt=True`.
-- El seeder crea el usuario admin si no existe; no pisa datos existentes.
-- Si migrás a Postgres en el futuro, cambiar `Microsoft.EntityFrameworkCore.SqlServer` por `Npgsql.EntityFrameworkCore.PostgreSQL` y regenerar las migraciones.
+En el primer arranque la API aplica las migraciones y crea el usuario admin y el plan de $40.000 automáticamente.
+
+---
+
+## 3. Apuntar el front de Vercel a la API
+
+1. Editar `IGym.Front/src/environments/environment.prod.ts`:
+   ```ts
+   export const environment = {
+     apiUrl: 'https://igym.runasp.net/api',
+     hubUrl: 'https://igym.runasp.net/hubs/ingresos',
+   };
+   ```
+2. Desde `IGym.Front`: `npm run build` (usa producción por defecto).
+3. Hacer push / redeploy en Vercel. Vercel sirve `dist/IGym.Front/browser`.
+4. Probar en el celular con el dominio real del proyecto en Vercel.
+
+Si el dominio de Vercel cambia, actualizá `Cors:AllowedOrigins` en `appsettings.json` (o las variables `Cors__AllowedOrigins__N`) y reiniciá la API.
+
+---
+
+## 4. Seguir probando desde la PC (sin romper el modo local)
+
+El entorno local no se tocó:
+
+- API: `dotnet run --project IGym.Api` (o F5). Usa `Development`, `appsettings.Development.json` y tus **User Secrets** (SQL Server local).
+- Front: `npm start` en `IGym.Front` → `http://localhost:4200`, con `environment.ts` apuntando a `http://localhost:5143/api`.
+- `appsettings.Production.json` **no se carga** en Development, así que las pruebas locales siguen usando tu base local.
+
+Para forzar una corrida local en modo Production (y probar la config de nube):
+```
+$env:ASPNETCORE_ENVIRONMENT='Production'; dotnet run --project IGym.Api
+```
+
+---
+
+## 5. Checklist
+
+- [ ] API desplegada y `/health` responde.
+- [ ] `Jwt__Key` con al menos 32 caracteres en producción.
+- [ ] CORS con el dominio exacto de Vercel (sin `*`).
+- [ ] `Database__AutoMigrate=true` en el primer arranque; después podés ponerlo en `false`.
+- [ ] Login admin, alta de socio, check-in del kiosco, portal de socio y escaneo de máquina (cámara permitida).
+- [ ] Si usás Git deploy, recordá que los secretos deben ir como variables de entorno.
+
+## 6. Troubleshooting rápido
+
+| Síntoma | Causa probable |
+|---|---|
+| Error 500 al iniciar la API | Connection string incorrecta o `Jwt:Key` vacío/corto. |
+| El front da `CORS blocked` | El origen exacto (`https://...`, sin barra final) no está en `Cors:AllowedOrigins`. |
+| El escaneo no abre la cámara | Verificá que el sitio se sirva por HTTPS y que el header `Permissions-Policy` incluya `camera=(self)` (ya corregido). |
+| SignalR no conecta | Asegurate de que el rewrite/IIS permita WebSockets y de que `hubUrl` use `https://`. |
+| No se puede entrar con el admin | El seeder solo crea el admin si la tabla de usuarios está vacía; si ya existe, usar la contraseña cargada en User Secrets/producción. |

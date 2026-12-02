@@ -27,7 +27,7 @@ export const environment = {
 };
 ```
 
-El backend habilita CORS solo para `http://localhost:4200`. Si cambiás el puerto del front o desplegás en otro dominio, actualizá la política `AngularDev` en `IGym.Api/Program.cs`.
+El backend habilita CORS para `http://localhost:4200` en desarrollo y para el dominio de Vercel en producción. Si cambiás el puerto del front o desplegás en otro dominio, actualizá `Cors:AllowedOrigins` en `IGym.Api/appsettings.json`.
 
 No hay credenciales ni secretos en este proyecto: el token se guarda en `sessionStorage` del navegador y se envía como `Authorization: Bearer <token>` mediante un interceptor. La conexión de SignalR usa el mismo token.
 
