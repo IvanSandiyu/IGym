@@ -2,7 +2,7 @@
 
 Estado actual:
 
-- **Frontend**: Vercel → URL final a confirmar en el dashboard (el proyecto debe estar desplegado).
+- **Frontend**: Vercel → `https://i-gym-iota.vercel.app` (dominio gratuito y estable del proyecto).
 - **Base de datos**: MonsterASP SQL Server (`db84564`) — connection string aplicada.
 - **API**: MonsterASP → `https://igym.runasp.net` — **desplegada y verificada** (`/health`, login admin, CORS y consultas autorizadas OK).
 
@@ -56,10 +56,8 @@ Admin__NombreCompleto     = Administrador
 Gemini__ApiKey            = <tu API key de Gemini>
 Gemini__Model             = gemini-4-hydrogen
 Database__AutoMigrate     = true
-Cors__AllowedOrigins__0   = https://igym-vercel.app
-Cors__AllowedOrigins__1   = https://www.igym-vercel.app
-Cors__AllowedOrigins__2   = https://igym-vercel.vercel.app
-Cors__AllowedOrigins__3   = http://localhost:4200
+Cors__AllowedOrigins__0   = https://i-gym-iota.vercel.app
+Cors__AllowedOrigins__1   = http://localhost:4200
 ```
 
 > Los valores de `Jwt__Key`, `Admin__Password` y `Gemini__ApiKey` ya están en `appsettings.Production.json` (copiados de tus User Secrets). No hace falta volver a escribirlos si usás ese archivo.
@@ -87,7 +85,7 @@ En el primer arranque la API aplica las migraciones y crea el usuario admin y el
    ```
 2. Desde `IGym.Front`: `npm run build` (usa producción por defecto).
 3. Hacer push / redeploy en Vercel. Vercel sirve `dist/IGym.Front/browser`.
-4. Probar en el celular con el dominio real del proyecto en Vercel.
+4. Probar en el celular con `https://i-gym-iota.vercel.app` (dominio de producción del proyecto).
 
 Si el dominio de Vercel cambia, actualizá `Cors:AllowedOrigins` en `appsettings.json` (o las variables `Cors__AllowedOrigins__N`) y reiniciá la API.
 
