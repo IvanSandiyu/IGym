@@ -7,6 +7,7 @@ using IGym.Application.Members.DTOs;
 using IGym.Application.Members.ListarSocios;
 using IGym.Application.Members.ObtenerSocioPorDocumento;
 using IGym.Application.Members.ObtenerSocioPorId;
+using IGym.Application.Members.RestablecerPasswordSocio;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -97,6 +98,22 @@ public sealed class SociosController : ApiControllerBase
         CancellationToken cancellationToken)
     {
         return Responder(await _sender.Send(new CambiarEstadoSocioCommand(id, request.Activo), cancellationToken));
+    }
+
+    /// <summary>
+    /// Restablece la contraseña del portal del socio a su DNI y obliga a
+    /// cambiarla en el próximo ingreso.
+    /// </summary>
+    [HttpPost("{id:int}/restablecer-password")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> RestablecerPassword(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        return Responder(await _sender.Send(
+            new RestablecerPasswordSocioCommand(id),
+            cancellationToken));
     }
 
     /// <summary>

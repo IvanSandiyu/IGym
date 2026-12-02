@@ -12,12 +12,14 @@
       class="menu-btn"
       type="button"
       (click)="menuAbierto.set(!menuAbierto())"
+      [attr.aria-expanded]="menuAbierto()"
+      aria-controls="menu-portal"
       aria-label="Abrir menú"
     >
       ☰
     </button>
 
-    <nav class="portal-nav" [class.abierto]="menuAbierto()">
+    <nav id="menu-portal" class="portal-nav" [class.abierto]="menuAbierto()">
       <a
         routerLink="/portal"
         routerLinkActive="activo"

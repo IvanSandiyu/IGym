@@ -28,6 +28,7 @@ export class Socios implements OnInit {
   readonly editando = signal<Socio | null>(null);
   readonly formularioVisible = signal(false);
   readonly guardando = signal(false);
+  readonly restableciendo = signal<number | null>(null);
   readonly formatoFecha = fechaCorta;
   readonly formatoMoneda = moneda;
 
@@ -176,6 +177,36 @@ export class Socios implements OnInit {
         this.cargar();
       },
       error: (err) => this.error.set(mensajeDeError(err, 'No se pudo actualizar el profesor.')),
+    });
+  }
+
+  restablecerPassword(socio: Socio): void {
+    const confirmado = confirm(
+      `¿Restablecer la contraseña de ${socio.nombreCompleto}?\n\n` +
+        `La nueva contraseña será su DNI (${socio.documento}) y deberá cambiarla ` +
+        `la próxima vez que ingrese al portal.`,
+    );
+
+    if (!confirmado) {
+      return;
+    }
+
+    this.restableciendo.set(socio.id);
+    this.error.set(null);
+    this.mensaje.set(null);
+
+    this.service.restablecerPassword(socio.id).subscribe({
+      next: () => {
+        this.restableciendo.set(null);
+        this.mensaje.set(
+          `Contraseña restablecida. ${socio.nombreCompleto} debe ingresar con su DNI ` +
+            `y cambiarla al iniciar sesión.`,
+        );
+      },
+      error: (err) => {
+        this.restableciendo.set(null);
+        this.error.set(mensajeDeError(err, 'No se pudo restablecer la contraseña.'));
+      },
     });
   }
 

@@ -104,6 +104,21 @@ public class Usuario : EntidadBase
     }
 
     /// <summary>
+    /// Restablece la contraseña a un valor inicial (normalmente el DNI) y obliga
+    /// al usuario a cambiarla en el próximo ingreso.
+    /// </summary>
+    public void RestablecerPassword(string passwordHash)
+    {
+        if (string.IsNullOrWhiteSpace(passwordHash))
+        {
+            throw new DomainException("La contraseña es obligatoria.");
+        }
+
+        PasswordHash = passwordHash;
+        DebeCambiarPassword = true;
+    }
+
+    /// <summary>
     /// Actualiza el hash de la contraseña sin alterar el flag de cambio obligatorio.
     /// Se usa para re-hashear con más iteraciones al iniciar sesión.
     /// </summary>

@@ -1,5 +1,5 @@
 <div class="shell">
-  <aside class="sidebar" [class.abierto]="menuAbierto()">
+  <aside id="menu-lateral" class="sidebar" [class.abierto]="menuAbierto()">
     <div class="brand">
       <div class="brand-mark">IG</div>
       <div>
@@ -46,7 +46,14 @@
 
   <div class="main">
     <header class="topbar">
-      <button class="menu-btn" type="button" (click)="menuAbierto.set(!menuAbierto())" aria-label="Abrir menú">
+      <button
+        class="menu-btn"
+        type="button"
+        (click)="menuAbierto.set(!menuAbierto())"
+        [attr.aria-expanded]="menuAbierto()"
+        aria-controls="menu-lateral"
+        aria-label="Abrir menú"
+      >
         ☰
       </button>
       <div class="topbar-title">Bienvenido, {{ auth.usuario()?.nombreCompleto }}</div>

@@ -10,6 +10,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { PortalService } from '../../core/services/portal.service';
 import { mensajeDeError } from '../../core/utils/errores';
+import { PasswordToggle } from '../../shared/password-toggle/password-toggle';
 
 function coinciden(grupo: AbstractControl): ValidationErrors | null {
   const nueva = grupo.get('passwordNueva')?.value;
@@ -24,7 +25,7 @@ function coinciden(grupo: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-portal-cambiar-password',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, PasswordToggle],
   templateUrl: './portal-cambiar-password.html',
   styleUrl: './portal-cambiar-password.css',
 })
@@ -37,6 +38,9 @@ export class PortalCambiarPassword implements OnDestroy {
   readonly guardando = signal(false);
   readonly error = signal<string | null>(null);
   readonly exito = signal<string | null>(null);
+  readonly mostrarActual = signal(false);
+  readonly mostrarNueva = signal(false);
+  readonly mostrarRepetir = signal(false);
 
   private temporizador?: ReturnType<typeof setTimeout>;
 
@@ -51,6 +55,18 @@ export class PortalCambiarPassword implements OnDestroy {
     },
     { validators: coinciden },
   );
+
+  alternarActual(): void {
+    this.mostrarActual.update((visible) => !visible);
+  }
+
+  alternarNueva(): void {
+    this.mostrarNueva.update((visible) => !visible);
+  }
+
+  alternarRepetir(): void {
+    this.mostrarRepetir.update((visible) => !visible);
+  }
 
   submit(): void {
     if (this.form.invalid) {

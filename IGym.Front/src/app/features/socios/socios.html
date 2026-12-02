@@ -63,15 +63,15 @@
         <tbody>
           @for (socio of socios(); track socio.id) {
             <tr>
-              <td class="muted">{{ socio.documento }}</td>
-              <td>
+              <td class="muted" data-label="DNI">{{ socio.documento }}</td>
+              <td data-label="Socio">
                 <strong>{{ socio.nombreCompleto }}</strong>
                 @if (socio.email) {
                   <div class="small muted">{{ socio.email }}</div>
                 }
               </td>
-              <td>{{ socio.telefono }}</td>
-              <td>
+              <td data-label="Teléfono">{{ socio.telefono }}</td>
+              <td data-label="Membresía">
                 @if (socio.membresiaActual; as membresia) {
                   <span class="badge" [class]="membresia.vigente ? 'badge-success' : 'badge-warning'">
                     {{ membresia.plan }} · hasta {{ formatoFecha(membresia.fin) }}
@@ -81,24 +81,32 @@
                   <span class="badge badge-neutral">Sin membresía</span>
                 }
               </td>
-              <td class="muted">{{ formatoFecha(socio.fechaAlta) }}</td>
-              <td>
+              <td class="muted" data-label="Alta">{{ formatoFecha(socio.fechaAlta) }}</td>
+              <td data-label="Estado">
                 <span class="badge" [class]="socio.activo ? 'badge-success' : 'badge-danger'">
                   {{ socio.activo ? 'Activo' : 'Inactivo' }}
                 </span>
               </td>
-              <td>
+              <td data-label="Profesor">
                 <span class="badge" [class]="socio.esProfesor ? 'badge-info' : 'badge-neutral'">
                   {{ socio.esProfesor ? 'Profesor' : '—' }}
                 </span>
               </td>
-              <td class="text-right">
+              <td class="text-right" data-label="Acciones">
                 <div class="actions" style="justify-content: flex-end">
                   <button class="btn btn-secondary btn-small" type="button" (click)="abrirEditar(socio)">
                     Editar
                   </button>
                   <button class="btn btn-secondary btn-small" type="button" (click)="cambiarProfesor(socio)">
                     {{ socio.esProfesor ? 'Quitar profesor' : 'Hacer profesor' }}
+                  </button>
+                  <button
+                    class="btn btn-secondary btn-small"
+                    type="button"
+                    [disabled]="restableciendo() === socio.id"
+                    (click)="restablecerPassword(socio)"
+                  >
+                    {{ restableciendo() === socio.id ? 'Restableciendo…' : 'Resetear clave' }}
                   </button>
                   <button
                     class="btn btn-small"

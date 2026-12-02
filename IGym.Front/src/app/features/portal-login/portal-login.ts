@@ -3,10 +3,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { mensajeDeError } from '../../core/utils/errores';
+import { PasswordToggle } from '../../shared/password-toggle/password-toggle';
 
 @Component({
   selector: 'app-portal-login',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, PasswordToggle],
   templateUrl: './portal-login.html',
   styleUrl: './portal-login.css',
 })
@@ -18,11 +19,16 @@ export class PortalLogin {
 
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
+  readonly mostrarPassword = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     documento: ['', [Validators.required, Validators.pattern(/^\d{7,8}$/)]],
     password: ['', [Validators.required]],
   });
+
+  alternarPassword(): void {
+    this.mostrarPassword.update((visible) => !visible);
+  }
 
   submit(): void {
     if (this.form.invalid) {

@@ -66,4 +66,8 @@ export class SociosService {
   cambiarProfesor(id: number, esProfesor: boolean): Observable<Socio> {
     return this.http.patch<Socio>(`${this.url}/${id}/profesor`, { esProfesor });
   }
+
+  restablecerPassword(id: number): Observable<void> {
+    return this.http.post<void>(`${this.url}/${id}/restablecer-password`, {});
+  }
 }

@@ -46,3 +46,91 @@
   height: 16px;
   accent-color: var(--primary);
 }
+
+/* En celulares la tabla se muestra como fichas para evitar el scroll horizontal. */
+@media (max-width: 720px) {
+  .table-wrapper table,
+  .table-wrapper thead,
+  .table-wrapper tbody,
+  .table-wrapper tr,
+  .table-wrapper td {
+    display: block;
+  }
+
+  .table-wrapper thead {
+    display: none;
+  }
+
+  .table-wrapper tbody tr {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+
+  .table-wrapper tbody tr:hover {
+    background: var(--surface);
+  }
+
+  .table-wrapper td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 6px 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .table-wrapper td::before {
+    content: attr(data-label);
+    flex: 0 0 38%;
+    padding-top: 2px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .table-wrapper td.text-right {
+    display: block;
+    text-align: left;
+  }
+
+  .table-wrapper td.text-right::before {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .table-wrapper td .actions {
+    justify-content: flex-start !important;
+  }
+
+  .table-wrapper td .actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .modal {
+    padding: 0;
+    align-items: end;
+  }
+
+  .modal .card {
+    width: 100%;
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 18px 18px 0 0;
+    padding: 18px 16px;
+  }
+
+  .modal-actions {
+    flex-direction: column;
+  }
+
+  .modal-actions .btn {
+    width: 100%;
+  }
+}
