@@ -4,7 +4,7 @@ API REST en **.NET 9** con arquitectura por capas (Domain / Application / Infras
 
 Por ahora el alcance es:
 
-- Login del administrador con JWT.
+- Login del administrador con JWT y reseteo de contraseña de socios desde el panel.
 - Alta, edición, búsqueda y baja lógica de socios (DNI, nombre, apellido y teléfono).
 - Registro de pagos con generación automática de la membresía.
 - Una única cuota mensual de **$40.000** por **30 días**.
@@ -182,6 +182,7 @@ Los endpoints del panel aceptan los roles `Administrador` y `Recepcion`; los del
 | `GET` | `/api/socios/dni/{documento}` | Búsqueda por DNI. |
 | `PUT` | `/api/socios/{id}` | Editar nombre, apellido, teléfono y email. |
 | `PATCH` | `/api/socios/{id}/estado` | Activar/desactivar (baja lógica). |
+| `POST` | `/api/socios/{id}/restablecer-password` | Restablece la contraseña del portal al DNI y obliga a cambiarla. |
 
 ### Membresías y planes
 
@@ -377,8 +378,62 @@ La API también aplica las migraciones pendientes al iniciar. La migración `Acc
 
 ## Próximos pasos sugeridos
 
-- Gestión de usuarios administrativos y reseteo de contraseñas desde el panel.
-- Vencimiento automático de membresías mediante un job en segundo plano.
-- Apto médico y reservas de clases (las carpetas ya están preparadas).
 - Historial de cargas (peso/reps) por ejercicio en el tiempo.
 - Integración con una pasarela de pago y envío de recibos por email.
+- Reservas de clases.
+
+## Capturas
+
+### Panel de administración
+
+| Login | Dashboard |
+|---|---|
+| ![Login administrador](screenshots/01_login_admin.png) | ![Dashboard](screenshots/02_dashboard.png) |
+
+| Socios | Alta/edición de socio |
+|---|---|
+| ![Socios](screenshots/03_socios.png) | ![Socio profesor](screenshots/03_socios_profesor.png) |
+
+| Membresías | Pagos |
+|---|---|
+| ![Membresías](screenshots/04_membresias.png) | ![Pagos](screenshots/05_pagos.png) |
+
+| Registrar pago | Ingresos |
+|---|---|
+| ![Registrar nuevo pago](screenshots/05_registrar_nuevos_pagos.png) | ![Ingresos](screenshots/06_ingresos.png) |
+
+| Rutinas (catálogo) | Rutinas (GIF) |
+|---|---|
+| ![Rutinas](screenshots/07_rutinas.png) | ![Rutinas con GIF](screenshots/07_rutinas_gif.png) |
+
+| Planes | Reportes |
+|---|---|
+| ![Planes](screenshots/08_planes.png) | ![Reportes](screenshots/09_reportes.png) |
+
+### Kiosco de ingreso
+
+| Kiosco | Ingreso autorizado |
+|---|---|
+| ![Kiosco](screenshots/10_kiosco.png) | ![Ingreso aceptado](screenshots/10_kiosko_aceptado.png) |
+
+| Ingreso rechazado | |
+|---|---|
+| ![Ingreso rechazado](screenshots/10_kiosko_rebote.png) | |
+
+### Portal de socios
+
+| Login portal | Inicio |
+|---|---|
+| ![Login portal](screenshots/11_login_portal.png) | ![Portal inicio](screenshots/12_portal_inicio.png) |
+
+| Rutinas | Rutina con ejercicios |
+|---|---|
+| ![Portal rutinas](screenshots/13_portal_rutinas.png) | ![Rutinas agregadas](screenshots/13_portal_rutinas_agregadas.png) |
+
+| Mis rutinas | Escanear máquina |
+|---|---|
+| ![Mis rutinas](screenshots/14_portal_mis_rutinas.png) | ![Escanear máquina](screenshots/15_portal_escanear.png) |
+
+| Cambiar contraseña | |
+|---|---|
+| ![Cambiar contraseña](screenshots/16_portal_cambiar_password.png) | |
