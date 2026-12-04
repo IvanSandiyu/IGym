@@ -149,6 +149,13 @@
                   <span class="badge badge-info">{{ ejercicio.equipo || 'Sin equipo' }}</span>
                   <span class="badge badge-neutral">{{ ejercicio.musculo || '—' }}</span>
                 </div>
+                <a
+                  class="historial-link"
+                  [routerLink]="['/portal/historial']"
+                  [queryParams]="{ ejercicioId: ejercicio.ejercicioId }"
+                >
+                  Ver historial
+                </a>
               </div>
 
               <div class="carga">

@@ -1,5 +1,6 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   CatalogoRutinas,
   EjercicioRutina,
@@ -30,7 +31,7 @@ interface OpcionFiltro {
 
 @Component({
   selector: 'app-mis-rutinas',
-  imports: [FormsModule, GifPreviewComponent],
+  imports: [FormsModule, RouterLink, GifPreviewComponent],
   templateUrl: './mis-rutinas.html',
   styleUrl: './mis-rutinas.css',
 })

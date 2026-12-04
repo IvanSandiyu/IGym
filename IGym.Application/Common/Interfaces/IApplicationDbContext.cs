@@ -30,5 +30,7 @@ public interface IApplicationDbContext
 
     DbSet<RutinaEjercicio> RutinaEjercicios { get; }
 
+    DbSet<RegistroCarga> RegistrosCarga { get; }
+
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

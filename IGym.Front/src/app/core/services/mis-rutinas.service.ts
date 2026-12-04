@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -7,6 +7,8 @@ import {
   AgregarEjercicioRequest,
   CrearRutinaRequest,
   EscanearMaquinaResponse,
+  HistorialCargas,
+  HistorialCargasFiltros,
   Rutina,
   RutinaEjercicio,
 } from '../models/api.models';
@@ -18,6 +20,24 @@ export class MisRutinasService {
 
   listar(): Observable<Rutina[]> {
     return this.http.get<Rutina[]>(this.url);
+  }
+
+  historial(filtros: HistorialCargasFiltros = {}): Observable<HistorialCargas> {
+    let params = new HttpParams();
+
+    if (filtros.desde) {
+      params = params.set('desde', filtros.desde);
+    }
+
+    if (filtros.hasta) {
+      params = params.set('hasta', filtros.hasta);
+    }
+
+    if (filtros.ejercicioId) {
+      params = params.set('ejercicioId', filtros.ejercicioId);
+    }
+
+    return this.http.get<HistorialCargas>(`${this.url}/historial`, { params });
   }
 
   crear(datos: CrearRutinaRequest): Observable<Rutina> {

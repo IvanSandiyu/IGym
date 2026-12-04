@@ -197,6 +197,75 @@ namespace IGym.Infrastructure.Persistencia.Migrations
                     b.ToTable("PlanesMembresia", (string)null);
                 });
 
+            modelBuilder.Entity("IGym.Domain.Entities.RegistroCarga", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("EjercicioId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Equipo")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FechaModificacion")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Grupo")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Musculo")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<decimal>("Peso")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("Repeticiones")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RutinaEjercicioId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RutinaId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("RutinaNombre")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<int>("SocioId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SocioId", "FechaCreacion");
+
+                    b.HasIndex("SocioId", "EjercicioId", "FechaCreacion");
+
+                    b.ToTable("RegistrosCarga", (string)null);
+                });
+
             modelBuilder.Entity("IGym.Domain.Entities.Rutina", b =>
                 {
                     b.Property<int>("Id")
@@ -563,6 +632,17 @@ namespace IGym.Infrastructure.Persistencia.Migrations
 
                     b.Navigation("Precio")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("IGym.Domain.Entities.RegistroCarga", b =>
+                {
+                    b.HasOne("IGym.Domain.Entities.Socio", "Socio")
+                        .WithMany()
+                        .HasForeignKey("SocioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Socio");
                 });
 
             modelBuilder.Entity("IGym.Domain.Entities.Rutina", b =>

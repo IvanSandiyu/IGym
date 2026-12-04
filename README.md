@@ -14,6 +14,7 @@ Por ahora el alcance es:
 - Biblioteca de rutinas por grupo muscular con GIFs demostrativos, en la sección **Rutinas** del panel.
 - Portal de socios con login propio por DNI y contraseña. El primer pago habilita el acceso con el DNI como contraseña inicial y obliga a cambiarla en el primer ingreso.
 - Rutinas personales por socio: carpetas (por día u objetivo) con ejercicios del catálogo, búsqueda por músculo y registro de peso y repeticiones.
+- Historial de entrenamiento con filtros por día, mes y año, resumen de volumen, progreso por ejercicio y detección de récords.
 - Escaneo de máquinas con la cámara del celular: la IA (Gemini) identifica el equipo y se muestran los ejercicios disponibles.
 - Reportes básicos de recaudación y estado general.
 
@@ -117,7 +118,7 @@ IGym.Application/
   Payments/        Registro y consulta de pagos
   Checkins/        Registro y consulta de ingresos
   Portal/          Login, perfil y cambio de contraseña del socio
-  Routines/        Rutinas personales por socio (carpetas, ejercicios, peso y reps)
+  Routines/        Rutinas personales e historial de cargas (peso y reps)
   Reports/         Resumen general y recaudación
 
 IGym.Infrastructure/
@@ -170,6 +171,7 @@ Los endpoints del panel aceptan los roles `Administrador` y `Recepcion`; los del
 | `POST` | `/api/portal/rutinas/{id}/ejercicios` | Agrega un ejercicio con peso y reps. |
 | `PUT` | `/api/portal/rutinas/{id}/ejercicios/{ejercicioId}` | Actualiza peso y reps. |
 | `DELETE` | `/api/portal/rutinas/{id}/ejercicios/{ejercicioId}` | Quita el ejercicio. |
+| `GET` | `/api/portal/rutinas/historial?desde=&hasta=&ejercicioId=` | Historial de peso y reps por rango de fechas, con resumen y progreso. |
 | `POST` | `/api/portal/rutinas/escanear` | Escanea una máquina (imagen base64) e identifica el equipo con IA (Gemini). |
 
 ### Socios
@@ -374,11 +376,10 @@ dotnet ef migrations add NombreMigracion \
 dotnet ef database update --project IGym.Infrastructure --startup-project IGym.Api
 ```
 
-La API también aplica las migraciones pendientes al iniciar. La migración `AccesoPortalSocio` agrega a `Usuarios` el vínculo con el socio (`SocioId`), el flag `DebeCambiarPassword` y el índice único del vínculo. Al arrancar, el seeder crea el acceso al portal de los socios que ya tenían pagos registrados, usando su DNI como contraseña inicial. La migración `RutinasSocio` crea las tablas `Rutinas` y `RutinaEjercicios`, con el índice único de nombre por socio y el índice único de ejercicio por rutina.
+La API también aplica las migraciones pendientes al iniciar. La migración `AccesoPortalSocio` agrega a `Usuarios` el vínculo con el socio (`SocioId`), el flag `DebeCambiarPassword` y el índice único del vínculo. Al arrancar, el seeder crea el acceso al portal de los socios que ya tenían pagos registrados, usando su DNI como contraseña inicial. La migración `RutinasSocio` crea las tablas `Rutinas` y `RutinaEjercicios`, con el índice único de nombre por socio y el índice único de ejercicio por rutina. La migración `AgregarHistorialCargas` crea `RegistrosCarga`, guarda una foto de las cargas existentes y registra automáticamente cada cambio de peso o repeticiones.
 
 ## Próximos pasos sugeridos
 
-- Historial de cargas (peso/reps) por ejercicio en el tiempo.
 - Integración con una pasarela de pago y envío de recibos por email.
 - Reservas de clases.
 
@@ -434,6 +435,6 @@ La API también aplica las migraciones pendientes al iniciar. La migración `Acc
 |---|---|
 | ![Mis rutinas](screenshots/14_portal_mis_rutinas.png) | ![Escanear máquina](screenshots/15_portal_escanear.png) |
 
-| Cambiar contraseña | |
+| Historial de entrenamiento | Cambiar contraseña |
 |---|---|
-| ![Cambiar contraseña](screenshots/16_portal_cambiar_password.png) | |
+| ![Historial de entrenamiento](screenshots/17_portal_historial.png) | ![Cambiar contraseña](screenshots/16_portal_cambiar_password.png) |

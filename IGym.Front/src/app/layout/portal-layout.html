@@ -43,6 +43,13 @@
         Mis rutinas
       </a>
       <a
+        routerLink="/portal/historial"
+        routerLinkActive="activo"
+        (click)="menuAbierto.set(false)"
+      >
+        Historial
+      </a>
+      <a
         routerLink="/portal/escanear"
         routerLinkActive="activo"
         (click)="menuAbierto.set(false)"

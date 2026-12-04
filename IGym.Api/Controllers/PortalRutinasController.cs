@@ -6,6 +6,7 @@ using IGym.Application.Routines.DTOs;
 using IGym.Application.Routines.EscanearMaquina;
 using IGym.Application.Routines.EliminarEjercicio;
 using IGym.Application.Routines.EliminarRutina;
+using IGym.Application.Routines.HistorialCargas;
 using IGym.Application.Routines.ListarRutinas;
 using IGym.Application.Routines.RenombrarRutina;
 using MediatR;
@@ -30,6 +31,24 @@ public sealed class PortalRutinasController : PortalControllerBase
     public async Task<IActionResult> Listar(CancellationToken cancellationToken)
     {
         return Responder(await _sender.Send(new ListarRutinasQuery(), cancellationToken));
+    }
+
+    /// <summary>
+    /// Devuelve el historial de peso y repeticiones del socio autenticado.
+    /// Las fechas son inclusivas y se interpretan en la zona horaria del gimnasio.
+    /// </summary>
+    [HttpGet("historial")]
+    [ProducesResponseType(typeof(HistorialCargasDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Historial(
+        [FromQuery] DateOnly? desde,
+        [FromQuery] DateOnly? hasta,
+        [FromQuery] string? ejercicioId,
+        CancellationToken cancellationToken)
+    {
+        return Responder(await _sender.Send(
+            new HistorialCargasQuery(desde, hasta, ejercicioId),
+            cancellationToken));
     }
 
     [HttpPost]

@@ -41,6 +41,13 @@ export const routes: Routes = [
           import('./features/mis-rutinas/mis-rutinas').then((m) => m.MisRutinas),
       },
       {
+        path: 'historial',
+        loadComponent: () =>
+          import('./features/historial-entrenamiento/historial-entrenamiento').then(
+            (m) => m.HistorialEntrenamiento,
+          ),
+      },
+      {
         path: 'escanear',
         loadComponent: () =>
           import('./features/escanear-maquina/escanear-maquina').then((m) => m.EscanearMaquina),

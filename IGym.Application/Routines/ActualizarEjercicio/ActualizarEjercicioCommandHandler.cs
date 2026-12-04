@@ -3,6 +3,7 @@ using IGym.Application.Common.Mapeos;
 using IGym.Application.Common.Models;
 using IGym.Application.Routines.Common;
 using IGym.Application.Routines.DTOs;
+using IGym.Domain.Entities;
 using IGym.Domain.Exceptions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +44,8 @@ public sealed class ActualizarEjercicioCommandHandler
             return Resultado<RutinaEjercicioDto>.Falla("El ejercicio no está en la rutina.", 404);
         }
 
+        var cambio = ejercicio.Peso != request.Peso || ejercicio.Repeticiones != request.Repeticiones;
+
         try
         {
             ejercicio.ActualizarCarga(request.Peso, request.Repeticiones);
@@ -50,6 +53,12 @@ public sealed class ActualizarEjercicioCommandHandler
         catch (DomainException ex)
         {
             return Resultado<RutinaEjercicioDto>.Falla(ex.Message, 400);
+        }
+
+        if (cambio && (request.Peso > 0 || request.Repeticiones > 0))
+        {
+            _db.RegistrosCarga.Add(
+                RegistroCarga.Crear(socioId.Value, rutina, ejercicio, request.Peso, request.Repeticiones));
         }
 
         await _db.SaveChangesAsync(cancellationToken);

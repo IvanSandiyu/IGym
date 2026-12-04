@@ -125,6 +125,17 @@
   white-space: nowrap;
 }
 
+.historial-link {
+  align-self: flex-start;
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.historial-link:hover {
+  text-decoration: underline;
+}
+
 .carga {
   display: flex;
   gap: 10px;

@@ -223,6 +223,48 @@ export interface ActualizarEjercicioRequest {
   repeticiones: number;
 }
 
+/** Registro histórico de peso y repeticiones de un ejercicio. */
+export interface RegistroCargaHistorial {
+  id: number;
+  ejercicioId: string;
+  nombre: string;
+  grupo: string;
+  musculo: string;
+  equipo: string;
+  rutinaNombre: string;
+  peso: number;
+  repeticiones: number;
+  volumen: number;
+  fecha: string;
+  fechaLocal: string;
+}
+
+export interface ResumenHistorial {
+  totalRegistros: number;
+  pesoMaximo: number;
+  volumenTotal: number;
+  repeticionesTotales: number;
+  diasEntrenados: number;
+  ejercicioFavorito: string | null;
+}
+
+export interface EjercicioHistorial {
+  ejercicioId: string;
+  nombre: string;
+}
+
+export interface HistorialCargas {
+  registros: RegistroCargaHistorial[];
+  resumen: ResumenHistorial;
+  ejercicios: EjercicioHistorial[];
+}
+
+export interface HistorialCargasFiltros {
+  desde?: string;
+  hasta?: string;
+  ejercicioId?: string;
+}
+
 export interface EscanearMaquinaResponse {
   equipo: string;
   equipoNombre: string;

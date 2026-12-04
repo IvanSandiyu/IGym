@@ -3,6 +3,7 @@ using IGym.Application.Common.Mapeos;
 using IGym.Application.Common.Models;
 using IGym.Application.Routines.Common;
 using IGym.Application.Routines.DTOs;
+using IGym.Domain.Entities;
 using IGym.Domain.Exceptions;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -35,9 +36,11 @@ public sealed class AgregarEjercicioCommandHandler
             return Resultado<RutinaDto>.Falla("La rutina no existe.", 404);
         }
 
+        RutinaEjercicio ejercicio;
+
         try
         {
-            rutina.AgregarEjercicio(
+            ejercicio = rutina.AgregarEjercicio(
                 request.EjercicioId,
                 request.Nombre,
                 request.Grupo,
@@ -50,6 +53,12 @@ public sealed class AgregarEjercicioCommandHandler
         catch (Domain.Exceptions.DomainException ex)
         {
             return Resultado<RutinaDto>.Falla(ex.Message, 409);
+        }
+
+        if (request.Peso > 0 || request.Repeticiones > 0)
+        {
+            _db.RegistrosCarga.Add(
+                RegistroCarga.Crear(socioId.Value, rutina, ejercicio, request.Peso, request.Repeticiones));
         }
 
         try

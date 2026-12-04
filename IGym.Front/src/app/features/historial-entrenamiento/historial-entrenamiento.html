@@ -1,0 +1,265 @@
+<div class="page-header">
+  <div>
+    <h1>Historial de entrenamiento</h1>
+    <p>Peso levantado, repeticiones y progreso por día, mes o año.</p>
+  </div>
+  <a class="btn btn-secondary" routerLink="/portal/mis-rutinas">Ir a mis rutinas</a>
+</div>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+<section class="card filtros-card">
+  <div class="filtros">
+    <div class="segmentado" role="group" aria-label="Agrupar por período">
+      <button
+        type="button"
+        [class.activo]="periodo() === 'dia'"
+        (click)="cambiarPeriodo('dia')"
+      >
+        Día
+      </button>
+      <button
+        type="button"
+        [class.activo]="periodo() === 'mes'"
+        (click)="cambiarPeriodo('mes')"
+      >
+        Mes
+      </button>
+      <button
+        type="button"
+        [class.activo]="periodo() === 'anio'"
+        (click)="cambiarPeriodo('anio')"
+      >
+        Año
+      </button>
+      <button
+        type="button"
+        [class.activo]="periodo() === 'todo'"
+        (click)="cambiarPeriodo('todo')"
+      >
+        Todo
+      </button>
+    </div>
+
+    @switch (periodo()) {
+      @case ('dia') {
+        <div class="field">
+          <label for="filtro-dia">Fecha</label>
+          <input
+            id="filtro-dia"
+            type="date"
+            [value]="fechaDia()"
+            (change)="cambiarDia($event)"
+          />
+        </div>
+      }
+      @case ('mes') {
+        <div class="field">
+          <label for="filtro-mes">Mes</label>
+          <input
+            id="filtro-mes"
+            type="month"
+            [value]="mes()"
+            (change)="cambiarMes($event)"
+          />
+        </div>
+      }
+      @case ('anio') {
+        <div class="field">
+          <label for="filtro-anio">Año</label>
+          <select id="filtro-anio" [value]="anio()" (change)="cambiarAnio($event)">
+            @for (opcion of anios(); track opcion) {
+              <option [value]="opcion">{{ opcion }}</option>
+            }
+          </select>
+        </div>
+      }
+    }
+
+    <div class="field filtro-ejercicio">
+      <label for="filtro-ejercicio">Ejercicio</label>
+      <select
+        id="filtro-ejercicio"
+        [value]="ejercicioId()"
+        (change)="cambiarEjercicio($event)"
+      >
+        <option value="" [selected]="ejercicioId() === ''">Todos</option>
+        @for (ejercicio of ejercicios(); track ejercicio.ejercicioId) {
+          <option
+            [value]="ejercicio.ejercicioId"
+            [selected]="ejercicio.ejercicioId === ejercicioId()"
+          >
+            {{ ejercicio.nombre }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <button class="btn btn-secondary btn-limpiar" type="button" (click)="limpiarFiltros()">
+      Limpiar filtros
+    </button>
+  </div>
+</section>
+
+@if (cargando()) {
+  <div class="card empty">Cargando tu historial…</div>
+} @else if (registros().length === 0) {
+  <div class="card empty">
+    <strong>Sin registros en este período</strong>
+    <p>
+      Cuando actualices el peso o las repeticiones en
+      <a routerLink="/portal/mis-rutinas">Mis rutinas</a>, vas a ver el progreso acá.
+    </p>
+  </div>
+} @else if (resumen(); as r) {
+  <div class="resumen-grid">
+    <article class="resumen-card">
+      <span>Registros</span>
+      <strong>{{ r.totalRegistros }}</strong>
+    </article>
+    <article class="resumen-card">
+      <span>Peso máximo</span>
+      <strong>{{ formatearPeso(r.pesoMaximo) }}</strong>
+    </article>
+    <article class="resumen-card">
+      <span>Volumen total</span>
+      <strong>{{ formatearNumero(r.volumenTotal) }} kg</strong>
+    </article>
+    <article class="resumen-card">
+      <span>Repeticiones</span>
+      <strong>{{ formatearNumero(r.repeticionesTotales) }}</strong>
+    </article>
+    <article class="resumen-card">
+      <span>Días entrenados</span>
+      <strong>{{ r.diasEntrenados }}</strong>
+    </article>
+    <article class="resumen-card">
+      <span>Ejercicio favorito</span>
+      <strong class="chico">{{ r.ejercicioFavorito || '—' }}</strong>
+    </article>
+  </div>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>Volumen de entrenamiento</h2>
+        <p class="muted small">Peso × repeticiones por {{ etiquetaAgrupacion() }}.</p>
+      </div>
+      <span class="badge badge-info">{{ etiquetaPeriodo() }}</span>
+    </div>
+
+    @if (serie().length === 0) {
+      <div class="empty">No hay datos para graficar en este período.</div>
+    } @else {
+      <div class="grafico">
+        @for (barra of serie(); track barra.etiqueta + barra.detalle) {
+          <div
+            class="barra"
+            [title]="barra.detalle + ': ' + formatearNumero(barra.valor) + ' kg de volumen'"
+          >
+            <span class="barra-valor">{{ formatearNumero(barra.valor) }}</span>
+            <div class="barra-pista">
+              <div class="barra-relleno" [style.height.%]="alturaBarra(barra.valor)"></div>
+            </div>
+            <span class="barra-etiqueta">{{ barra.etiqueta }}</span>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>Progreso por ejercicio</h2>
+        <p class="muted small">
+          Peso máximo, último peso y variación desde el primer registro del período.
+        </p>
+      </div>
+    </div>
+
+    <div class="progreso-lista">
+      @for (item of progreso(); track item.ejercicioId) {
+        <article class="progreso-item">
+          <div class="progreso-nombre">
+            <strong>{{ item.nombre }}</strong>
+            <span class="muted small">{{ item.sesiones }} registros</span>
+          </div>
+          <div class="progreso-datos">
+            <div>
+              <span>Máximo</span>
+              <strong>{{ formatearPeso(item.pesoMaximo) }}</strong>
+            </div>
+            <div>
+              <span>Último</span>
+              <strong>{{ formatearPeso(item.pesoUltimo) }}</strong>
+            </div>
+            <div>
+              <span>Variación</span>
+              <strong [class]="claseDelta(item.variacion)">
+                {{ formatearDelta(item.variacion) }}
+              </strong>
+            </div>
+            <div>
+              <span>Volumen</span>
+              <strong>{{ formatearNumero(item.volumen) }} kg</strong>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <div>
+        <h2>Registros</h2>
+        <p class="muted small">Agrupados por día, del más reciente al más antiguo.</p>
+      </div>
+    </div>
+
+    <div class="timeline">
+      @for (grupo of grupos(); track grupo.fecha) {
+        <div class="dia">
+          <div class="dia-header">
+            <strong>{{ grupo.etiqueta }}</strong>
+            <span class="muted small">{{ formatearNumero(grupo.volumen) }} kg de volumen</span>
+          </div>
+
+          @for (registro of grupo.registros; track registro.id) {
+            <article class="registro">
+              <div class="registro-info">
+                <strong>{{ registro.nombre }}</strong>
+                <span class="muted small">
+                  {{ registro.rutinaNombre }} · {{ registro.equipo || 'Sin equipo' }}
+                </span>
+              </div>
+
+              <div class="registro-carga">
+                <span>{{ formatearPeso(registro.peso) }} × {{ registro.repeticiones }} reps</span>
+                <span class="muted small">{{ formatearNumero(registro.volumen) }} kg</span>
+              </div>
+
+              <div class="registro-badges">
+                @if (registro.esRecord) {
+                  <span class="badge badge-success">Récord</span>
+                }
+                @if (registro.deltaPeso !== null && registro.deltaPeso !== 0) {
+                  <span
+                    class="badge"
+                    [class.badge-success]="registro.deltaPeso > 0"
+                    [class.badge-danger]="registro.deltaPeso < 0"
+                  >
+                    {{ formatearDelta(registro.deltaPeso) }}
+                  </span>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </section>
+}
