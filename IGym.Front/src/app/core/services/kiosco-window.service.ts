@@ -4,6 +4,9 @@ import { Router } from '@angular/router';
 /**
  * Abre el kiosco de ingreso en una ventana aparte para poder usar el panel
  * de administración al mismo tiempo. La ventana se reutiliza si ya está abierta.
+ *
+ * La ventana comparte la sesión del login principal: se abre en la pantalla
+ * de ingreso y hereda el token, sin pedir credenciales del kiosco.
  */
 @Injectable({ providedIn: 'root' })
 export class KioscoWindowService {
@@ -16,6 +19,8 @@ export class KioscoWindowService {
       return true;
     }
 
+    // Se abre directamente en la pantalla de ingreso: la ventana hereda el
+    // sessionStorage del panel y comparte su sesión.
     const url = this.router.serializeUrl(this.router.createUrlTree(['/ingreso']));
     const ventana = window.open(
       url,

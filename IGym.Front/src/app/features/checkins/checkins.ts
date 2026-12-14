@@ -1,7 +1,7 @@
 import { FormsModule } from '@angular/forms';
 import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Ingreso, IngresoEvento, ResultadoIngreso } from '../../core/models/api.models';
+import { Ingreso, IngresoEvento } from '../../core/models/api.models';
 import { CheckinsService } from '../../core/services/checkins.service';
 import { IngresosRealtimeService } from '../../core/services/ingresos-realtime.service';
 import { KioscoWindowService } from '../../core/services/kiosco-window.service';
@@ -20,9 +20,6 @@ export class Checkins implements OnInit {
   private readonly kiosco = inject(KioscoWindowService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly documento = signal('');
-  readonly resultado = signal<ResultadoIngreso | null>(null);
-  readonly enviando = signal(false);
   readonly error = signal<string | null>(null);
   readonly ingresos = signal<Ingreso[]>([]);
   readonly pagina = signal(1);
@@ -53,31 +50,6 @@ export class Checkins implements OnInit {
         this.programarCierreEvento();
         this.cargar(true);
       });
-  }
-
-  registrar(): void {
-    this.error.set(null);
-    this.resultado.set(null);
-
-    const documento = this.documento().trim();
-    if (!/^\d{7,8}$/.test(documento)) {
-      this.error.set('Ingresá un DNI válido de 7 u 8 dígitos.');
-      return;
-    }
-
-    this.enviando.set(true);
-    this.service.registrar(documento).subscribe({
-      next: (respuesta) => {
-        this.resultado.set(respuesta);
-        this.enviando.set(false);
-        this.documento.set('');
-        this.cargar(true);
-      },
-      error: (err) => {
-        this.error.set(mensajeDeError(err, 'No se pudo registrar el ingreso.'));
-        this.enviando.set(false);
-      },
-    });
   }
 
   abrirKiosco(): void {

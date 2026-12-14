@@ -85,6 +85,9 @@ export interface Pago {
   fechaPago: string;
   observaciones: string | null;
   membresia: MembresiaResumen | null;
+  anulado: boolean;
+  fechaAnulacionUtc: string | null;
+  motivoAnulacion: string | null;
 }
 
 export interface Ingreso {

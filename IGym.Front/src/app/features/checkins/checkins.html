@@ -30,54 +30,14 @@
   <div class="alert alert-error">{{ error() }}</div>
 }
 
-<div class="grid checkin-grid">
-  <div class="card checkin-card">
-    <div class="card-header">
-      <h2>Registrar ingreso</h2>
-    </div>
-    <form (ngSubmit)="registrar()" novalidate>
-      <div class="field">
-        <label for="dni">DNI del socio</label>
-        <input
-          id="dni"
-          type="text"
-          inputmode="numeric"
-          [ngModelOptions]="{standalone: true}" [ngModel]="documento()"
-          (ngModelChange)="documento.set($event)"
-          placeholder="Ej.: 30111222"
-          maxlength="8"
-        />
-      </div>
-      <button class="btn btn-primary checkin-btn" type="submit" [disabled]="enviando()">
-        {{ enviando() ? 'Verificando…' : 'Verificar e ingresar' }}
-      </button>
-    </form>
+<div class="card">
+  <div class="card-header">
+    <h2>Control de acceso</h2>
+    <span class="muted small">Los ingresos se registran desde la ventana del kiosco, que comparte la sesión actual.</span>
   </div>
-
-  <div class="card resultado-card">
-    @if (resultado(); as res) {
-      <div class="resultado" [class.autorizado]="res.autorizado" [class.rechazado]="!res.autorizado">
-        <div class="resultado-icono">{{ res.autorizado ? '✓' : '✕' }}</div>
-        <div>
-          <h2>{{ res.autorizado ? 'Ingreso autorizado' : 'Ingreso rechazado' }}</h2>
-          <p>{{ res.mensaje }}</p>
-          @if (res.socio; as socio) {
-            <div class="resultado-datos">
-              <strong>{{ socio.nombreCompleto }}</strong>
-              <span>DNI {{ socio.documento }}</span>
-              @if (res.membresia; as membresia) {
-                <span>{{ membresia.plan }} · válida hasta {{ formatoFecha(membresia.fin) }}</span>
-              }
-            </div>
-          }
-        </div>
-      </div>
-    } @else {
-      <div class="empty">
-        <strong>Sin resultado</strong>
-        Ingresá un DNI para verificar la membresía del socio.
-      </div>
-    }
+  <div class="empty">
+    <strong>Registro desde el kiosco</strong>
+    Abrí el kiosco en otra ventana para autorizar un ingreso; este panel solo consulta el historial y recibe los resultados en tiempo real.
   </div>
 </div>
 

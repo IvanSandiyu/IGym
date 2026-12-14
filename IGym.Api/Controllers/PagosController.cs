@@ -1,4 +1,5 @@
 using IGym.Application.Common.Models;
+using IGym.Application.Payments.AnularPago;
 using IGym.Application.Payments.DTOs;
 using IGym.Application.Payments.ListarPagos;
 using IGym.Application.Payments.ObtenerPagoPorId;
@@ -61,4 +62,25 @@ public sealed class PagosController : ApiControllerBase
     {
         return Responder(await _sender.Send(new ObtenerPagoPorIdQuery(id), cancellationToken));
     }
+
+    /// <summary>
+    /// Anula un pago registrado por error. La membresía generada queda cancelada
+    /// y el importe deja de contarse en la recaudación.
+    /// </summary>
+    [HttpPost("{id:int}/anular")]
+    [ProducesResponseType(typeof(PagoDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Anular(
+        int id,
+        [FromBody] AnularPagoRequest? request,
+        CancellationToken cancellationToken)
+    {
+        return Responder(await _sender.Send(
+            new AnularPagoCommand(id, request?.Motivo),
+            cancellationToken));
+    }
 }
+
+public sealed record AnularPagoRequest(string? Motivo);

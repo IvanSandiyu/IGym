@@ -22,6 +22,13 @@ export class CatalogosService {
     });
   }
 
+  actualizarPlan(
+    id: number,
+    datos: { nombre: string; precio: number; duracionDias: number; activo: boolean },
+  ): Observable<Plan> {
+    return this.http.put<Plan>(`${environment.apiUrl}/planes/${id}`, datos);
+  }
+
   listarMembresias(filtros: FiltrosMembresias = {}): Observable<Paginado<Membresia>> {
     let params = new HttpParams();
     if (filtros.socioId) params = params.set('socioId', filtros.socioId);

@@ -34,6 +34,12 @@ public sealed class PagoConfiguration : IEntityTypeConfiguration<Pago>
 
         builder.Property(p => p.Observaciones).HasMaxLength(500);
 
+        builder.Property(p => p.Anulado).IsRequired().HasDefaultValue(false);
+
+        builder.Property(p => p.FechaAnulacionUtc);
+
+        builder.Property(p => p.MotivoAnulacion).HasMaxLength(500);
+
         builder.Ignore(p => p.NumeroRecibo);
 
         builder.HasOne(p => p.Socio)

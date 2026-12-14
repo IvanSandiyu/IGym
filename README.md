@@ -9,7 +9,7 @@ Por ahora el alcance es:
 - Registro de pagos con generación automática de la membresía.
 - Una única cuota mensual de **$40.000** por **30 días**.
 - Control de ingreso al gimnasio mediante DNI, con un límite de **un ingreso autorizado cada 12 horas**.
-- Pantalla de ingreso tipo kiosco en `/ingreso` (teclado numérico y cartel de bienvenida), accesible solo con sesión iniciada y pensada para abrirse en una ventana aparte.
+- Pantalla de ingreso en `/ingreso` (teclado numérico y cartel de bienvenida), accesible con sesión iniciada y pensada para abrirse en una ventana aparte. La ventana del kiosco comparte la sesión del login principal, así que al abrirla no se piden credenciales del kiosco.
 - Actualización en tiempo real del panel con **SignalR** cuando alguien registra un ingreso desde el kiosco.
 - Biblioteca de rutinas por grupo muscular con GIFs demostrativos, en la sección **Rutinas** del panel.
 - Portal de socios con login propio por DNI y contraseña. El primer pago habilita el acceso con el DNI como contraseña inicial y obliga a cambiarla en el primer ingreso.
@@ -90,7 +90,7 @@ npm install
 npm start
 ```
 
-Panel: `http://localhost:4200`. El login exitoso redirige a `/admin` o a la ruta que se intentó abrir. Desde el menú, **Pantalla de ingreso** abre `/ingreso` en una ventana aparte para poder usar el panel al mismo tiempo: es un kiosco con teclado numérico que muestra el DNI y, al autorizar, un cartel de bienvenida con los datos del socio durante 3 segundos. Esa ruta también requiere sesión iniciada; si la ventana nueva no hereda la sesión, redirige al login y vuelve a `/ingreso` después de autenticarse. El panel se conecta a `http://localhost:5143/hubs/ingresos` por SignalR y refresca el resumen y el historial en cuanto se registra un ingreso en el kiosco. La API habilita CORS para ese origen; si cambiás el puerto, actualizá `Cors:AllowedOrigins` en `IGym.Api/appsettings.json`, `apiUrl` y `hubUrl` en `IGym.Front/src/environments/environment.ts`.
+Panel: `http://localhost:4200`. El login exitoso redirige a `/admin` o a la ruta que se intentó abrir. Desde el menú, **Pantalla de ingreso** abre `/ingreso` en una ventana aparte para poder usar el panel al mismo tiempo: es una pantalla de ingreso con teclado numérico que muestra el DNI y, al autorizar, un cartel de bienvenida con los datos del socio durante 3 segundos. Esa ventana comparte la sesión del login principal (hereda el token), por lo que no se pide el usuario kiosco ni su contraseña; la ruta `/ingreso` requiere sesión iniciada y redirige al login si no hay sesión. El panel se conecta a `http://localhost:5143/hubs/ingresos` por SignalR y refresca el resumen y el historial en cuanto se registra un ingreso desde el kiosco. La API habilita CORS para ese origen; si cambiás el puerto, actualizá `Cors:AllowedOrigins` en `IGym.Api/appsettings.json`, `apiUrl` y `hubUrl` en `IGym.Front/src/environments/environment.ts`.
 
 El **portal de socios** está en `http://localhost:4200/portal` y se ingresa desde `/portal/login` con **DNI y contraseña**. El primer pago registrado por el administrador crea el acceso con el DNI como contraseña inicial; en el primer ingreso el portal obliga a cambiarla. Una vez adentro, el socio ve el estado de su membresía, sus datos y las rutinas con GIFs.
 
@@ -143,7 +143,7 @@ Todos los endpoints salvo `POST /api/auth/login`, `POST /api/portal/auth/login` 
 Authorization: Bearer {token}
 ```
 
-Los endpoints del panel aceptan los roles `Administrador` y `Recepcion`; los del portal, solo `Socio`. El hub de SignalR también está limitado a los roles del panel.
+Los endpoints del panel aceptan los roles `Administrador` y `Recepcion`; los del portal, solo `Socio`. El endpoint `POST /api/checkins` acepta cualquier usuario autenticado porque la ventana del kiosco comparte la sesión del login principal. El hub de SignalR también está limitado a los roles del panel.
 
 ### Autenticación
 
@@ -172,7 +172,7 @@ Los endpoints del panel aceptan los roles `Administrador` y `Recepcion`; los del
 | `PUT` | `/api/portal/rutinas/{id}/ejercicios/{ejercicioId}` | Actualiza peso y reps. |
 | `DELETE` | `/api/portal/rutinas/{id}/ejercicios/{ejercicioId}` | Quita el ejercicio. |
 | `GET` | `/api/portal/rutinas/historial?desde=&hasta=&ejercicioId=` | Historial de peso y reps por rango de fechas, con resumen y progreso. |
-| `POST` | `/api/portal/rutinas/escanear` | Escanea una máquina (imagen base64) e identifica el equipo con IA (Gemini). |
+| `POST` | `/api/portal/rutinas/escanear` | Escanea una máquina (imagen base64) e identifica el equipo con IA (Gemini). Tiene rate limiting por usuario (10 peticiones cada 10 minutos) para proteger la cuota de Gemini. |
 
 ### Socios
 
@@ -191,6 +191,7 @@ Los endpoints del panel aceptan los roles `Administrador` y `Recepcion`; los del
 | Método | Ruta | Descripción |
 | --- | --- | --- |
 | `GET` | `/api/planes?soloActivos=` | Planes disponibles. |
+| `PUT` | `/api/planes/{id}` | Editar nombre, precio, duración y estado del plan. |
 | `GET` | `/api/membresias?socioId=&estado=&vigentes=&pagina=&tamanoPagina=` | Membresías. |
 | `GET` | `/api/membresias/{id}` | Detalle de membresía. |
 
@@ -201,13 +202,14 @@ Los endpoints del panel aceptan los roles `Administrador` y `Recepcion`; los del
 | `POST` | `/api/pagos` | Registra el pago y genera la membresía. |
 | `GET` | `/api/pagos?socioId=&desde=&hasta=&medioPago=&pagina=&tamanoPagina=` | Pagos filtrados. |
 | `GET` | `/api/pagos/{id}` | Detalle del pago. |
+| `POST` | `/api/pagos/{id}/anular` | Anula el pago. El pago queda marcado como anulado, deja de contar en la recaudación y su membresía asociada se cancela. Solo se puede anular una vez (segunda llamada responde 409). |
 
 ### Ingresos (check-in)
 
 | Método | Ruta | Descripción |
 | --- | --- | --- |
-| `POST` | `/api/checkins` | Registra el ingreso por DNI. |
-| `GET` | `/api/checkins?fecha=&socioId=&soloAutorizados=&pagina=&tamanoPagina=` | Historial de ingresos. |
+| `POST` | `/api/checkins` | Registra el ingreso por DNI. Cualquier usuario autenticado puede llamarla: la ventana del kiosco comparte la sesión del login principal. |
+| `GET` | `/api/checkins?fecha=&socioId=&soloAutorizados=&pagina=&tamanoPagina=` | Historial de ingresos (roles `Administrador`, `Recepcion`). |
 
 ### Reportes
 
@@ -348,8 +350,8 @@ El modelo se configura en `Gemini:Model` (el usuario puede elegir el que prefier
 
 - DNI obligatorio, único, de 7 u 8 dígitos.
 - Nombre, apellido y teléfono obligatorios.
-- El socio puede desactivarse sin borrar su historial.
-- Un pago siempre genera una membresía con el precio y duración del plan.
+- El socio puede desactivarse sin borrar su historial; al cambiar su estado se sincroniza el usuario del portal con `Activo`.
+- Un pago siempre genera una membresión con el precio y duración del plan.
 - Un pago anticipado crea la membresía siguiente; `Programada` es un estado de presentación mientras `Inicio > hoy`.
 - La membresía es válida desde su fecha de inicio hasta su fecha de fin (ambas inclusive).
 - La recaudación y el resumen mensual suman los pagos por `FechaPago`, no por el inicio de la membresía.
@@ -357,11 +359,16 @@ El modelo se configura en `Gemini:Model` (el usuario puede elegir el que prefier
 - Se permite un solo ingreso autorizado cada 12 horas por socio; el resto se rechaza con el motivo `IngresoReciente`.
 - Los ingresos rechazados también se registran, con su motivo, pero no reinician el intervalo.
 - El panel se actualiza en tiempo real por SignalR y reintenta la conexión si se cae.
-- El cierre de sesión del panel se sincroniza con la ventana del kiosco del mismo navegador.
+- La ventana del kiosco se abre desde el panel en `/ingreso` y comparte la sesión del login principal; no se pide el usuario kiosco ni su contraseña.
+- El cierre de sesión en cualquier ventana se sincroniza con las demás del mismo navegador.
 - El primer pago de un socio crea su usuario del portal con el DNI como contraseña inicial y `DebeCambiarPassword = true`.
 - El portal obliga a cambiar la contraseña en el primer ingreso; la nueva debe tener al menos 8 caracteres y no puede ser el DNI.
 - El login del panel rechaza a los usuarios con rol `Socio`, y el portal rechaza a los roles administrativos.
 - Las fechas se guardan en UTC y los cálculos de "hoy" usan la zona horaria configurada.
+- Editar un plan (`PUT /api/planes/{id}`) actualiza nombre, precio, duración y estado.
+- Se puede anular un pago (`POST /api/pagos/{id}/anular`); el pago queda marcado como anulado, deja de contar en la recaudación y su membresía asociada se cancela.
+- El escaneo de máquinas tiene rate limiting por usuario (10 peticiones cada 10 minutos) para proteger la cuota de Gemini.
+- El historial de cargas se registra al cambiar peso o repeticiones (solo cuando los valores iniciales no son cero) y sobrevive a la eliminación de un ejercicio de la rutina.
 
 ## Migraciones
 
@@ -376,7 +383,7 @@ dotnet ef migrations add NombreMigracion \
 dotnet ef database update --project IGym.Infrastructure --startup-project IGym.Api
 ```
 
-La API también aplica las migraciones pendientes al iniciar. La migración `AccesoPortalSocio` agrega a `Usuarios` el vínculo con el socio (`SocioId`), el flag `DebeCambiarPassword` y el índice único del vínculo. Al arrancar, el seeder crea el acceso al portal de los socios que ya tenían pagos registrados, usando su DNI como contraseña inicial. La migración `RutinasSocio` crea las tablas `Rutinas` y `RutinaEjercicios`, con el índice único de nombre por socio y el índice único de ejercicio por rutina. La migración `AgregarHistorialCargas` crea `RegistrosCarga`, guarda una foto de las cargas existentes y registra automáticamente cada cambio de peso o repeticiones.
+La API también aplica las migraciones pendientes al iniciar. La migración `AccesoPortalSocio` agrega a `Usuarios` el vínculo con el socio (`SocioId`), el flag `DebeCambiarPassword` y el índice único del vínculo. Al arrancar, el seeder crea el acceso al portal de los socios que ya tenían pagos registrados, usando su DNI como contraseña inicial. La migración `RutinasSocio` crea las tablas `Rutinas` y `RutinaEjercicios`, con el índice único de nombre por socio y el índice único de ejercicio por rutina. La migración `AgregarHistorialCargas` crea `RegistrosCarga`, guarda una foto de las cargas existentes y registra automáticamente cada cambio de peso o repeticiones. La migración `AgregarAnulacionPagos` agrega a `Pagos` las columnas de anulación (`Anulado`, `FechaAnulacionUtc`, `MotivoAnulacion`).
 
 ## Próximos pasos sugeridos
 

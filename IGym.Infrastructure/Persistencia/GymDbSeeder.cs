@@ -43,6 +43,30 @@ public static class GymDbSeeder
             logger.LogInformation("Usuario administrador inicial creado: {Usuario}", usuario.NombreUsuario);
         }
 
+        if (!await db.Usuarios.AnyAsync(u => u.Rol == RolUsuario.Kiosco, cancellationToken))
+        {
+            var nombreKiosco = configuration["Kiosco:Usuario"] ?? "kiosco";
+            var passwordKiosco = configuration["Kiosco:Password"];
+            var nombreCompletoKiosco = configuration["Kiosco:NombreCompleto"] ?? "Kiosco";
+
+            if (string.IsNullOrWhiteSpace(passwordKiosco))
+            {
+                logger.LogWarning(
+                    "No se creó el usuario de kiosco. Configure Kiosco:Password (variable Kiosco__Password) para habilitarlo.");
+            }
+            else if (!await db.Usuarios.AnyAsync(u => u.NombreUsuario == nombreKiosco, cancellationToken))
+            {
+                var usuarioKiosco = Usuario.Crear(
+                    nombreKiosco,
+                    nombreCompletoKiosco,
+                    hasher.Hashear(passwordKiosco),
+                    RolUsuario.Kiosco);
+
+                db.Usuarios.Add(usuarioKiosco);
+                logger.LogInformation("Usuario de kiosco creado: {Usuario}", usuarioKiosco.NombreUsuario);
+            }
+        }
+
         if (!await db.Planes.AnyAsync(cancellationToken))
         {
             var plan = PlanMembresia.Crear("Cuota mensual", Dinero.Crear(40_000m), 30);

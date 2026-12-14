@@ -21,9 +21,10 @@ export class AuthService {
   readonly sesionCerrada = new Subject<void>();
 
   /**
-   * Cada ventana tiene su propio sessionStorage, pero el canal es del mismo origen.
-   * Así, cuando el panel cierra sesión, la ventana del kiosco también deja de estar
-   * autorizada aunque tenga una copia del token.
+   * Cada ventana tiene su propia copia del sessionStorage, pero el canal es
+   * del mismo origen. Así, cuando cualquier ventana cierra sesión, las demás
+   * (por ejemplo, la del kiosco abierta desde el panel) también quedan sin
+   * sesión aunque tuvieran una copia del token.
    */
   private readonly canalSesion =
     typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CANAL_SESION) : null;
@@ -72,6 +73,10 @@ export class AuthService {
 
   esSocio(): boolean {
     return this.usuario()?.rol === 'Socio';
+  }
+
+  esKiosco(): boolean {
+    return this.usuario()?.rol === 'Kiosco';
   }
 
   debeCambiarPassword(): boolean {

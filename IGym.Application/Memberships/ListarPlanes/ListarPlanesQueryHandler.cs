@@ -22,6 +22,16 @@ public sealed class ListarPlanesQueryHandler
         _cache = cache;
     }
 
+    /// <summary>
+    /// Quita del caché todos los listados de planes después de una modificación.
+    /// </summary>
+    public static void InvalidarCache(IMemoryCache cache)
+    {
+        cache.Remove("planes:todos");
+        cache.Remove("planes:True");
+        cache.Remove("planes:False");
+    }
+
     public async Task<Resultado<IReadOnlyList<PlanDto>>> Handle(
         ListarPlanesQuery request,
         CancellationToken cancellationToken)

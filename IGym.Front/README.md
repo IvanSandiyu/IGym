@@ -35,7 +35,7 @@ No hay credenciales ni secretos en este proyecto: el token se guarda en `session
 
 El panel mantiene una conexión SignalR con `/hubs/ingresos`. Cuando el kiosco registra un ingreso, el evento `ingresoRegistrado` refresca el historial de `/admin/checkins` y los indicadores del panel. La interfaz muestra un indicador **En vivo** y, si la conexión se corta, reintenta automáticamente.
 
-El kiosco se abre en una ventana aparte desde el menú o desde el botón **Abrir kiosco en ventana nueva**. La ventana comparte la sesión del panel (`sessionStorage`); si no la hereda, pide login y vuelve a `/ingreso`. Al cerrar sesión en el panel, la ventana del kiosco también queda sin sesión.
+El kiosco se abre en una ventana aparte desde el menú o desde el botón **Abrir kiosco en ventana nueva**. La ventana se abre en `/ingreso` y comparte la sesión del panel (`sessionStorage`), por lo que no se pide el usuario kiosco ni su contraseña. Al cerrar sesión en el panel, la ventana del kiosco también queda sin sesión.
 
 ## Portal de socios
 
@@ -67,7 +67,7 @@ Las animaciones se cargan desde jsDelivr; si un GIF no está disponible, la tarj
 | Pagos | `/admin/pagos` | Registro de pagos y consulta con filtros. |
 | Ingresos | `/admin/checkins` | Control de ingreso por DNI e historial. |
 | Rutinas | `/admin/rutinas` | Catálogo de ejercicios por grupo muscular con GIFs, búsqueda y filtros. |
-| Pantalla de ingreso | `/ingreso` | Kiosco solo con teclado numérico (sin botones de salida), cartel de bienvenida de 3 s y bloqueo de 12 h. Se abre en una ventana aparte. |
+| Pantalla de ingreso | `/ingreso` | Solo con teclado numérico (sin botones de salida), cartel de bienvenida de 3 s y bloqueo de 12 h. Se abre en una ventana aparte y comparte la sesión del login principal. |
 | Planes | `/admin/planes` | Planes de membresía. |
 | Reportes | `/admin/reportes` | Recaudación por período, medio de pago y día. |
 | Login de socios | `/portal/login` | Ingreso con DNI y contraseña. |

@@ -12,6 +12,7 @@ using IGym.Application.Routines.RenombrarRutina;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace IGym.Api.Controllers;
 
@@ -132,8 +133,10 @@ public sealed class PortalRutinasController : PortalControllerBase
     /// Escanea una máquina a partir de una imagen y devuelve el equipo identificado.
     /// </summary>
     [HttpPost("escanear")]
+    [EnableRateLimiting("escaneo")]
     [ProducesResponseType(typeof(EscanearMaquinaDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> Escanear(
         [FromBody] EscanearMaquinaRequest request,

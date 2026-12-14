@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { ingresoGuard } from './core/guards/ingreso.guard';
 import { socioGuard } from './core/guards/socio.guard';
 import { AdminLayout } from './layout/admin-layout';
 import { PortalLayout } from './layout/portal-layout';
@@ -74,7 +75,7 @@ export const routes: Routes = [
   },
   {
     path: 'ingreso',
-    canActivate: [authGuard],
+    canActivate: [ingresoGuard],
     loadComponent: () => import('./features/ingreso/ingreso').then((m) => m.Ingreso),
   },
   { path: '', redirectTo: 'admin', pathMatch: 'full' },

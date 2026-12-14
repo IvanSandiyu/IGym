@@ -85,11 +85,11 @@ public sealed class ObtenerResumenGeneralQueryHandler
 
         // Recaudación del mes en la base de datos, sin traer los montos a memoria.
         var recaudacionMes = await _db.Pagos
-            .Where(p => p.FechaPago >= inicioMesUtc && p.FechaPago < finMesUtc)
+            .Where(p => !p.Anulado && p.FechaPago >= inicioMesUtc && p.FechaPago < finMesUtc)
             .SumAsync(p => (decimal?)p.Monto.Monto, cancellationToken) ?? 0m;
 
         var pagosMes = await _db.Pagos
-            .CountAsync(p => p.FechaPago >= inicioMesUtc && p.FechaPago < finMesUtc, cancellationToken);
+            .CountAsync(p => !p.Anulado && p.FechaPago >= inicioMesUtc && p.FechaPago < finMesUtc, cancellationToken);
 
         var dto = new ResumenGeneralDto(
             sociosTotal,

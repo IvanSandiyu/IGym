@@ -32,6 +32,7 @@ export class Pagos implements OnInit {
   readonly mensaje = signal<string | null>(null);
   readonly formularioVisible = signal(false);
   readonly guardando = signal(false);
+  readonly anulandoId = signal<number | null>(null);
   readonly socios = signal<Socio[]>([]);
   readonly planes = signal<Plan[]>([]);
   readonly ultimoPago = signal<Pago | null>(null);
@@ -65,6 +66,42 @@ export class Pagos implements OnInit {
 
   ngOnInit(): void {
     this.cargar();
+  }
+
+  anular(pago: Pago): void {
+    if (pago.anulado || this.anulandoId() !== null) {
+      return;
+    }
+
+    const confirmado = window.confirm(
+      `¿Anular el recibo ${pago.numeroRecibo} por ${this.formatoMoneda(pago.monto, pago.moneda)}?\n\n` +
+        'La membresía generada por este pago quedará cancelada y el importe no se contará en la recaudación.',
+    );
+
+    if (!confirmado) {
+      return;
+    }
+
+    const motivo = window.prompt('Motivo de la anulación (opcional):')?.trim() || null;
+
+    this.anulandoId.set(pago.id);
+    this.error.set(null);
+    this.mensaje.set(null);
+
+    this.service.anular(pago.id, motivo).subscribe({
+      next: (actualizado) => {
+        this.pagos.update((lista) =>
+          lista.map((item) => (item.id === actualizado.id ? actualizado : item)),
+        );
+        this.mensaje.set(`Recibo ${actualizado.numeroRecibo} anulado correctamente.`);
+        this.anulandoId.set(null);
+        this.cargar();
+      },
+      error: (err) => {
+        this.error.set(mensajeDeError(err, 'No se pudo anular el pago.'));
+        this.anulandoId.set(null);
+      },
+    });
   }
 
   cargar(): void {

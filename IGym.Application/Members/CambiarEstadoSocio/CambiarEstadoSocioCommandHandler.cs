@@ -24,6 +24,15 @@ public sealed class CambiarEstadoSocioCommandHandler : IRequestHandler<CambiarEs
         }
 
         socio.CambiarEstado(request.Activo);
+
+        // El acceso al portal usa un Usuario vinculado al socio. Sincronizamos su
+        // estado para que la baja también bloquee el login, además de la
+        // revalidación del JWT que hace la API en cada petición.
+        var usuario = await _db.Usuarios
+            .FirstOrDefaultAsync(u => u.SocioId == socio.Id, cancellationToken);
+
+        usuario?.CambiarEstado(request.Activo);
+
         await _db.SaveChangesAsync(cancellationToken);
 
         return Resultado.Ok();

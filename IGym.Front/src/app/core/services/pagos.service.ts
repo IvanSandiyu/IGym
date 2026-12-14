@@ -25,6 +25,10 @@ export class PagosService {
   private readonly http = inject(HttpClient);
   private readonly url = `${environment.apiUrl}/pagos`;
 
+  anular(id: number, motivo?: string | null): Observable<Pago> {
+    return this.http.post<Pago>(`${this.url}/${id}/anular`, { motivo: motivo ?? null });
+  }
+
   listar(filtros: FiltrosPagos = {}): Observable<Paginado<Pago>> {
     let params = new HttpParams();
     if (filtros.socioId) params = params.set('socioId', filtros.socioId);

@@ -40,7 +40,7 @@ public sealed class ObtenerRecaudacionQueryHandler
 
         var pagos = await _db.Pagos
             .AsNoTracking()
-            .Where(p => p.FechaPago >= inicioUtc && p.FechaPago < finUtc)
+            .Where(p => !p.Anulado && p.FechaPago >= inicioUtc && p.FechaPago < finUtc)
             .Select(p => new
             {
                 p.Monto.Monto,

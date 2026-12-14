@@ -122,8 +122,8 @@ builder.Services
             },
             OnTokenValidated = async contexto =>
             {
-                // Revalida que el usuario siga activo: un usuario desactivado deja
-                // de operar aunque su token todavía no haya vencido.
+                // Revalida que el usuario y su socio (si aplica) sigan activos:
+                // una baja deja de operar aunque el token todavía no haya vencido.
                 var userIdClaim = contexto.Principal?.FindFirst(ClaimTypes.NameIdentifier)?.Value
                     ?? contexto.Principal?.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
 
@@ -142,14 +142,26 @@ builder.Services
                     return;
                 }
 
-                var activo = await db.Usuarios
+                var usuario = await db.Usuarios
+                    .AsNoTracking()
                     .Where(u => u.Id == userId)
-                    .Select(u => u.Activo)
+                    .Select(u => new
+                    {
+                        u.Activo,
+                        u.Rol,
+                        SocioActivo = u.Socio != null ? (bool?)u.Socio.Activo : null
+                    })
                     .FirstOrDefaultAsync();
 
-                if (!activo)
+                if (usuario is null || !usuario.Activo)
                 {
                     contexto.Fail("El usuario está desactivado.");
+                    return;
+                }
+
+                if (usuario.Rol == IGym.Domain.Enums.RolUsuario.Socio && usuario.SocioActivo is not true)
+                {
+                    contexto.Fail("El socio está desactivado.");
                 }
             }
         };
@@ -178,6 +190,24 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0,
                 AutoReplenishment = true
             }));
+
+    // El escaneo con IA consume cuota externa: se limita por usuario, no solo por IP.
+    options.AddPolicy("escaneo", context =>
+    {
+        var usuarioId = context.User?.FindFirstValue(ClaimTypes.NameIdentifier)
+                        ?? context.User?.FindFirstValue(JwtRegisteredClaimNames.Sub)
+                        ?? "anonimo";
+
+        return RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: $"escaneo:{usuarioId}",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromMinutes(10),
+                QueueLimit = 0,
+                AutoReplenishment = true
+            });
+    });
 });
 
 // Orígenes permitidos: dominio de Vercel en producción y localhost para pruebas locales.

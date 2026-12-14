@@ -5,13 +5,17 @@ using IGym.Application.Checkins.ListarIngresos;
 using IGym.Application.Checkins.RegistrarIngreso;
 using IGym.Application.Common.Models;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 
 namespace IGym.Api.Controllers;
 
+[ApiController]
+[Authorize]
+[Produces("application/json")]
 [Route("api/checkins")]
-public sealed class CheckinsController : ApiControllerBase
+public sealed class CheckinsController : ControllerBase
 {
     private readonly ISender _sender;
     private readonly IHubContext<IngresosHub> _hub;
@@ -29,6 +33,7 @@ public sealed class CheckinsController : ApiControllerBase
 
     /// <summary>
     /// Registra el ingreso de un socio a partir de su DNI.
+    /// Cualquier sesión autenticada puede registrar ingresos; el panel consume el historial en tiempo real.
     /// Devuelve 200 con Autorizado=true o false y el motivo del rechazo.
     /// </summary>
     [HttpPost]
@@ -48,7 +53,11 @@ public sealed class CheckinsController : ApiControllerBase
         return Responder(resultado);
     }
 
+    /// <summary>
+    /// Historial de ingresos para administración y recepción.
+    /// </summary>
     [HttpGet]
+    [Authorize(Roles = "Administrador,Recepcion")]
     [ProducesResponseType(typeof(Paginado<IngresoDto>), StatusCodes.Status200OK)]
     public async Task<IActionResult> Listar(
         [FromQuery] DateOnly? fecha,
@@ -91,5 +100,32 @@ public sealed class CheckinsController : ApiControllerBase
                 "No se pudo notificar en tiempo real el ingreso {IngresoId}.",
                 ingreso.IngresoId);
         }
+    }
+
+    private IActionResult Responder(Resultado resultado)
+    {
+        return resultado.EsExito ? NoContent() : Problema(resultado);
+    }
+
+    private IActionResult Responder<T>(Resultado<T> resultado)
+    {
+        return resultado.EsExito ? Ok(resultado.Valor) : Problema(resultado);
+    }
+
+    private IActionResult Problema(Resultado resultado)
+    {
+        if (resultado.Errores is { Count: > 0 })
+        {
+            var detalles = new ValidationProblemDetails(
+                resultado.Errores.ToDictionary(e => e.Key, e => e.Value))
+            {
+                Status = resultado.Codigo,
+                Title = resultado.Error
+            };
+
+            return ValidationProblem(detalles);
+        }
+
+        return Problem(statusCode: resultado.Codigo, title: resultado.Error);
     }
 }

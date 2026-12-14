@@ -1,4 +1,5 @@
 import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { AuthService } from '../../core/services/auth.service';
 import { CheckinsService } from '../../core/services/checkins.service';
 import { ResultadoIngreso } from '../../core/models/api.models';
 import { mensajeDeError } from '../../core/utils/errores';
@@ -14,6 +15,7 @@ type Estado = 'listo' | 'enviando' | 'bienvenido' | 'rechazado';
 })
 export class Ingreso {
   private readonly service = inject(CheckinsService);
+  private readonly auth = inject(AuthService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly documento = signal('');
@@ -85,6 +87,11 @@ export class Ingreso {
         this.programarReinicio(4000);
       },
     });
+  }
+
+  cerrarSesion(): void {
+    this.limpiarTemporizador();
+    this.auth.logout();
   }
 
   private programarReinicio(milisegundos: number): void {

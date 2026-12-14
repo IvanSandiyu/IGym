@@ -1,12 +1,15 @@
 <div class="page-header">
   <div>
     <h1>Planes</h1>
-    <p>Planes de membresía disponibles. Por ahora existe una única cuota mensual.</p>
+    <p>Editá el nombre, el precio y la duración de las membresías.</p>
   </div>
 </div>
 
 @if (error()) {
   <div class="alert alert-error">{{ error() }}</div>
+}
+@if (mensaje()) {
+  <div class="alert alert-success">{{ mensaje() }}</div>
 }
 
 <div class="card">
@@ -22,7 +25,7 @@
       @for (plan of planes(); track plan.id) {
         <div class="plan-card" [class.inactivo]="!plan.activo">
           <div class="plan-top">
-            <div class="plan-icono">◆</div>
+            <div class="plan-icono">🏋️</div>
             <span class="badge" [class]="plan.activo ? 'badge-success' : 'badge-danger'">
               {{ plan.activo ? 'Activo' : 'Inactivo' }}
             </span>
@@ -30,8 +33,65 @@
           <h2>{{ plan.nombre }}</h2>
           <div class="plan-precio">{{ formatoMoneda(plan.precio, plan.moneda) }}</div>
           <div class="muted">Duración: {{ plan.duracionDias }} días</div>
+          <button class="btn btn-secondary btn-small plan-editar" type="button" (click)="editar(plan)">
+            Editar plan
+          </button>
         </div>
       }
     </div>
   }
 </div>
+
+@if (editando(); as plan) {
+  <div class="modal-backdrop" (click)="cerrar()"></div>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="card" (click)="$event.stopPropagation()">
+      <div class="card-header">
+        <h2>Editar plan</h2>
+        <button class="btn btn-secondary btn-small" type="button" (click)="cerrar()">✕</button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="plan-nombre">Nombre</label>
+            <input id="plan-nombre" type="text" formControlName="nombre" maxlength="100" />
+            @if (form.controls.nombre.invalid && form.controls.nombre.touched) {
+              <span class="error-text">Ingresá un nombre de 3 a 100 caracteres.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="plan-precio">Precio</label>
+            <input id="plan-precio" type="number" step="0.01" min="0.01" formControlName="precio" />
+            @if (form.controls.precio.invalid && form.controls.precio.touched) {
+              <span class="error-text">Ingresá un precio mayor a cero.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="plan-duracion">Duración (días)</label>
+            <input id="plan-duracion" type="number" min="1" max="366" formControlName="duracionDias" />
+            @if (form.controls.duracionDias.invalid && form.controls.duracionDias.touched) {
+              <span class="error-text">La duración debe estar entre 1 y 366 días.</span>
+            }
+          </div>
+
+          <div class="field full checkbox-field">
+            <label>
+              <input type="checkbox" formControlName="activo" />
+              Plan activo
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-secondary" type="button" (click)="cerrar()">Cancelar</button>
+          <button class="btn btn-primary" type="submit" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

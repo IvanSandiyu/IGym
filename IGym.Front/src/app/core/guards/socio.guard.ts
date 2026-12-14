@@ -13,7 +13,7 @@ export const socioGuard: CanActivateFn = (_route, state) => {
   }
 
   if (!auth.esSocio()) {
-    return router.createUrlTree(['/admin']);
+    return router.createUrlTree([auth.esKiosco() ? '/ingreso' : '/admin']);
   }
 
   // El primer ingreso obliga a reemplazar la contraseña inicial (el DNI).

@@ -18,6 +18,9 @@ public static class PagoMapeos
             pago.MedioPago.ToString(),
             pago.FechaPago,
             pago.Observaciones,
-            pago.Membresia?.MapearResumen(hoy));
+            pago.Membresia?.MapearResumen(hoy),
+            pago.Anulado,
+            pago.FechaAnulacionUtc,
+            pago.MotivoAnulacion);
     }
 }

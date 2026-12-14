@@ -4,5 +4,6 @@ public enum RolUsuario
 {
     Administrador,
     Recepcion,
-    Socio
+    Socio,
+    Kiosco
 }

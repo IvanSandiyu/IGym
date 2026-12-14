@@ -13,4 +13,7 @@ public sealed record PagoDto(
     string MedioPago,
     DateTime FechaPago,
     string? Observaciones,
-    MembresiaResumenDto? Membresia);
+    MembresiaResumenDto? Membresia,
+    bool Anulado = false,
+    DateTime? FechaAnulacionUtc = null,
+    string? MotivoAnulacion = null);

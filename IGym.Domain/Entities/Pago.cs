@@ -33,6 +33,15 @@ public class Pago : EntidadBase
     public int? RegistradoPorUsuarioId { get; private set; }
 
     /// <summary>
+    /// Indica que el pago fue registrado por error y no debe computarse como ingreso.
+    /// </summary>
+    public bool Anulado { get; private set; }
+
+    public DateTime? FechaAnulacionUtc { get; private set; }
+
+    public string? MotivoAnulacion { get; private set; }
+
+    /// <summary>
     /// Token de concurrencia para evitar actualizaciones perdidas.
     /// </summary>
     [System.ComponentModel.DataAnnotations.Timestamp]
@@ -76,7 +85,23 @@ public class Pago : EntidadBase
             MedioPago = medioPago,
             FechaPago = fechaPagoUtc,
             Observaciones = string.IsNullOrWhiteSpace(observaciones) ? null : observaciones.Trim(),
-            RegistradoPorUsuarioId = registradoPorUsuarioId
+            RegistradoPorUsuarioId = registradoPorUsuarioId,
+            Anulado = false
         };
+    }
+
+    /// <summary>
+    /// Marca el pago como anulado. No se puede anular dos veces.
+    /// </summary>
+    public void Anular(DateTime fechaAnulacionUtc, string? motivo = null)
+    {
+        if (Anulado)
+        {
+            throw new DomainException("El pago ya está anulado.");
+        }
+
+        Anulado = true;
+        FechaAnulacionUtc = fechaAnulacionUtc;
+        MotivoAnulacion = string.IsNullOrWhiteSpace(motivo) ? null : motivo.Trim();
     }
 }

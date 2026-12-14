@@ -12,9 +12,14 @@ export const authGuard: CanActivateFn = (_route, state) => {
     });
   }
 
-  // El panel es solo para administración y recepción.
+  // El panel es para administración y recepción; el kiosco comparte la sesión
+  // del login principal y accede a la pantalla de ingreso.
   if (auth.esSocio()) {
     return router.createUrlTree(['/portal']);
+  }
+
+  if (auth.esKiosco()) {
+    return router.createUrlTree(['/ingreso']);
   }
 
   return true;

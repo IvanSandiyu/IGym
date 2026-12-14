@@ -58,13 +58,15 @@
             <th>Fecha</th>
             <th>Medio</th>
             <th>Monto</th>
+            <th>Estado</th>
             <th>Membresía</th>
             <th>Observaciones</th>
+            <th>Acciones</th>
           </tr>
         </thead>
         <tbody>
           @for (pago of pagos(); track pago.id) {
-            <tr>
+            <tr [class.fila-anulada]="pago.anulado">
               <td class="muted">{{ pago.numeroRecibo }}</td>
               <td>
                 <strong>{{ pago.socio }}</strong>
@@ -74,15 +76,37 @@
               <td><span class="badge badge-info">{{ pago.medioPago }}</span></td>
               <td><strong>{{ formatoMoneda(pago.monto, pago.moneda) }}</strong></td>
               <td>
+                @if (pago.anulado) {
+                  <span class="badge badge-danger" [title]="pago.motivoAnulacion || ''">Anulado</span>
+                } @else {
+                  <span class="badge badge-success">Vigente</span>
+                }
+              </td>
+              <td>
                 @if (pago.membresia; as membresia) {
-                  <span class="badge" [class]="membresia.vigente ? 'badge-success' : 'badge-warning'">
+                  <span class="badge" [class]="pago.anulado ? 'badge-danger' : (membresia.vigente ? 'badge-success' : 'badge-warning')">
                     {{ formatoFecha(membresia.inicio) }} → {{ formatoFecha(membresia.fin) }}
                   </span>
                 } @else {
                   <span class="badge badge-neutral">Sin membresía</span>
                 }
               </td>
-              <td class="muted">{{ pago.observaciones || '—' }}</td>
+              <td class="muted">
+                {{ pago.observaciones || '—' }}
+                @if (pago.motivoAnulacion) {
+                  <div class="small">Motivo: {{ pago.motivoAnulacion }}</div>
+                }
+              </td>
+              <td>
+                <button
+                  class="btn btn-secondary btn-small"
+                  type="button"
+                  [disabled]="pago.anulado || anulandoId() !== null"
+                  (click)="anular(pago)"
+                >
+                  {{ anulandoId() === pago.id ? 'Anulando…' : (pago.anulado ? 'Anulado' : 'Anular') }}
+                </button>
+              </td>
             </tr>
           }
         </tbody>

@@ -1,3 +1,11 @@
+.fila-anulada {
+  opacity: 0.65;
+}
+
+.fila-anulada td strong {
+  text-decoration: line-through;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
